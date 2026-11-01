@@ -1,0 +1,56 @@
+# === Dependencies ===
+node_modules/
+.pnpm-store/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# === Build output ===
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# === Secrets (kabhi commit nahi) ===
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+
+# === Local data ===
+*.db
+*.sqlite
+*.sqlite3
+data/
+logs/
+*.log
+
+# === AI engine: training artifacts ===
+services/ai-engine/checkpoints/
+services/ai-engine/datasets/
+*.pt
+*.pth
+*.ckpt
+
+# === Android ===
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+*.apk
+*.aab
+
+# === Editor / OS ===
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
