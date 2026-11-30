@@ -9,11 +9,15 @@ Add every new dependency here with a reason before using it (see CONTRIBUTING.md
 |---|---|---|
 | express | runtime | HTTP server and routing for the local API |
 | zod | runtime | Input and configuration validation at every boundary |
+
+| zod (for @xeron/contracts) | runtime | Shared validation schemas |
+
 | typescript | dev | Strict type checking |
 | tsx | dev | Run TypeScript directly in development |
 | vitest | dev | Test runner |
 | @types/node | dev | Node.js type definitions |
 | @types/express | dev | Express type definitions |
+| zod (for @xeron/contracts) | runtime | Shared validation schemas |
 
 ## Checks to run after install
 

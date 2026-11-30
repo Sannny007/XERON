@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XERON - Dashboard Preview</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-base: #07090F;
+    --bg-raised: #0D111C;
+    --bg-glass: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #E8ECF5;
+    --text-2: #9AA4B8;
+    --accent: #4CC9F0;
+    --accent-strong: #7AD8F5;
+    --success: #3DDC97;
+    --warning: #FFB547;
+    --danger: #FF5C6C;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 20px;
+    --font: system-ui, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+    background-color: var(--bg-base);
+    background-image:
+      radial-gradient(900px 500px at 12% -10%, rgba(76, 201, 240, 0.16), transparent 60%),
+      radial-gradient(700px 420px at 100% 8%, rgba(122, 92, 255, 0.12), transparent 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 16px;
+    max-width: 1100px; margin: 0 auto 24px;
+  }
+  .brand h1 { font-size: 32px; letter-spacing: 0.18em; font-weight: 700; }
+  .brand p { color: var(--text-2); font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 14px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg-glass);
+    color: var(--text-2); font-family: var(--mono);
+  }
+  .chip[data-state="ok"] { color: var(--success); border-color: rgba(61, 220, 151, 0.4); }
+  .chip[data-state="warn"] { color: var(--warning); border-color: rgba(255, 181, 71, 0.4); }
+  .chip[data-state="bad"] { color: var(--danger); border-color: rgba(255, 92, 108, 0.4); }
+  main {
+    display: grid; gap: 16px; max-width: 1100px; margin: 0 auto;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+  .card {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 24px;
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .card { background: var(--bg-glass); backdrop-filter: blur(16px); }
+  }
+  .card h2 {
+    font-size: 14px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--text-2); margin-bottom: 16px;
+  }
+  .big { font-size: 48px; font-weight: 600; font-family: var(--mono); line-height: 1.1; }
+  .muted { color: var(--text-2); font-size: 14px; }
+  .row {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .row:last-child { border-bottom: none; }
+  .tag {
+    font-size: 12px; padding: 2px 10px; border-radius: 999px;
+    border: 1px solid var(--border); white-space: nowrap; font-family: var(--mono);
+  }
+  .tag.working { color: var(--success); border-color: rgba(61, 220, 151, 0.4); }
+  .tag.written { color: var(--warning); border-color: rgba(255, 181, 71, 0.4); }
+  .tag.planned { color: var(--text-2); }
+  form { display: flex; gap: 8px; margin-bottom: 12px; }
+  input[type="text"] {
+    flex: 1; min-width: 0; padding: 10px 12px; font: inherit; color: var(--text);
+    background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border); border-radius: var(--r-sm);
+  }
+  button {
+    font: inherit; padding: 10px 16px; border-radius: var(--r-sm); cursor: pointer;
+    color: #04121A; background: var(--accent); border: none; font-weight: 600;
+    transition: background 120ms ease-out;
+  }
+  button:hover { background: var(--accent-strong); }
+  button.ghost {
+    background: transparent; color: var(--text-2); border: 1px solid var(--border);
+    padding: 4px 10px; font-weight: 400;
+  }
+  button.ghost:hover { color: var(--danger); border-color: var(--danger); background: transparent; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ul { list-style: none; padding: 0; }
+  li.task { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  li.task label { flex: 1; display: flex; align-items: center; gap: 10px; cursor: pointer; overflow-wrap: anywhere; }
+  li.task.done span { text-decoration: line-through; color: var(--text-2); }
+  footer { max-width: 1100px; margin: 24px auto 0; color: var(--text-2); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>XERON</h1>
+      <p>Personal AI companion - dashboard preview</p>
+    </div>
+    <div class="chips">
+      <span id="api-chip" class="chip" data-state="warn">checking API...</span>
+      <span id="net-chip" class="chip" data-state="warn">checking network...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Today</h2>
+      <div id="clock" class="big">--:--:--</div>
+      <p id="date" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h2>Local API</h2>
+      <p id="api-detail" class="muted">Checking...</p>
+      <p class="muted" style="margin-top:12px">
+        This page asks the API at /api/v1/health every 5 seconds. The result is real, not a mockup.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Devices</h2>
+      <div class="row"><span>Windows laptop (this device)</span><span class="tag working">Preview</span></div>
+      <div class="row"><span>Android phone</span><span class="tag planned">Planned</span></div>
+      <div class="row"><span>Device pairing and sync</span><span class="tag planned">Planned</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Tasks (preview)</h2>
+      <form id="task-form">
+        <label for="task-input" class="muted" style="display:none">New task</label>
+        <input id="task-input" type="text" maxlength="120" placeholder="Add a task..." autocomplete="off" />
+        <button type="submit">Add</button>
+      </form>
+      <ul id="task-list"></ul>
+      <p id="task-note" class="muted"></p>
+      <p class="muted" style="margin-top:8px">
+        Saved only in this browser. Real tasks will use the local database through the API.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Module status</h2>
+      <div id="modules"></div>
+    </section>
+  </main>
+
+  <footer>
+    Nothing here is marked Working unless it was built and tested. Status labels are honest by design.
+  </footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ICON = { ok: '\u25CF ', warn: '\u25B2 ', bad: '\u2715 ' };
+
+  function setChip(el, state, text) {
+    el.dataset.state = state;
+    el.textContent = ICON[state] + text;
+  }
+
+  // Clock
+  function tick() {
+    const d = new Date();
+    $('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    $('date').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // Internet status (this is about the network, not the API)
+  function updateNet() {
+    if (navigator.onLine) setChip($('net-chip'), 'ok', 'network: online');
+    else setChip($('net-chip'), 'warn', 'network: offline');
+  }
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
+  updateNet();
+
+  // Real API health check
+  async function checkApi() {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    try {
+      const res = await fetch('/api/v1/health', { cache: 'no-store', signal: ctrl.signal });
+      if (!res.ok) throw new Error('bad status');
+      const data = await res.json();
+      setChip($('api-chip'), 'ok', 'API online');
+      $('api-detail').textContent =
+        'service: ' + data.service + ' | version: ' + data.apiVersion + ' | env: ' + data.env;
+    } catch (e) {
+      setChip($('api-chip'), 'bad', 'API offline');
+      $('api-detail').textContent =
+        'The local API is not running yet (packages are not installed).';
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  checkApi();
+  setInterval(checkApi, 5000);
+
+  // Module status (honest labels)
+  const MODULES = [
+    ['Dashboard preview', 'working', 'Working'],
+    ['Tasks (browser only)', 'working', 'Working'],
+    ['Local API: health endpoint', 'written', 'Written, untested'],
+    ['Windows agent', 'planned', 'Planned'],
+    ['Android app', 'planned', 'Planned'],
+    ['Custom AI engine', 'planned', 'Planned'],
+    ['Sync between devices', 'planned', 'Planned'],
+    ['Voice', 'planned', 'Planned'],
+  ];
+  const modulesEl = $('modules');
+  for (const [name, cls, label] of MODULES) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const n = document.createElement('span');
+    n.textContent = name;
+    const t = document.createElement('span');
+    t.className = 'tag ' + cls;
+    t.textContent = label;
+    row.append(n, t);
+    modulesEl.append(row);
+  }
+
+  // Tasks (stored in this browser only)
+  const KEY = 'xeron.preview.tasks';
+  function loadTasks() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      const v = raw ? JSON.parse(raw) : [];
+      return Array.isArray(v) ? v.filter((x) => x && typeof x.text === 'string') : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveTasks() {
+    try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) { /* storage may be unavailable */ }
+  }
+  let tasks = loadTasks();
+
+  function renderTasks() {
+    const ul = $('task-list');
+    ul.replaceChildren();
+    for (const task of tasks) {
+      const li = document.createElement('li');
+      li.className = 'task' + (task.done ? ' done' : '');
+
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = !!task.done;
+      box.addEventListener('change', () => { task.done = box.checked; saveTasks(); renderTasks(); });
+      const text = document.createElement('span');
+      text.textContent = task.text;
+      label.append(box, text);
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ghost';
+      del.textContent = 'Delete';
+      del.setAttribute('aria-label', 'Delete task: ' + task.text);
+      del.addEventListener('click', () => {
+        tasks = tasks.filter((x) => x !== task);
+        saveTasks();
+        renderTasks();
+      });
+
+      li.append(label, del);
+      ul.append(li);
+    }
+    const open = tasks.filter((x) => !x.done).length;
+    $('task-note').textContent = tasks.length ? open + ' open, ' + (tasks.length - open) + ' done' : 'No tasks yet.';
+  }
+
+  $('task-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('task-input');
+    const value = input.value.trim().slice(0, 120);
+    if (!value) return;
+    tasks.push({ text: value, done: false });
+    saveTasks();
+    renderTasks();
+    input.value = '';
+    input.focus();
+  });
+  renderTasks();
+</script>
+</body>
+</html>

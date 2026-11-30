@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 
-let server: http.server;
+let server: http.Server;
 let port = 0;
 
 beforeAll(async () => {

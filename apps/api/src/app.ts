@@ -5,7 +5,7 @@ import { AppError, toErrorBody } from './errors.js';
 const ALLOWED_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 function hostGuard(req: Request, _res: Response, next: NextFunction): void {
-  const hostName = (req.headers.host ?? '').replace(/:\d+$/, '').toLowerCase();
+    const hostname = (req.headers.host ?? '').replace(/:\d+$/, '').toLowerCase();
   if (!ALLOWED_HOSTNAMES.has(hostname)) {
     next(new AppError(403, 'HOST_NOT_ALLOWED', 'Host header is not allowed.'));
     return;
