@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/* XERON design tokens (see docs/architecture/DESIGN_SYSTEM.md). */
+@theme {
+  --color-base: #07090f;
+  --color-raised: #0d111c;
+  --color-ink: #e8ecf5;
+  --color-ink2: #9aa4b8;
+  --color-accent: #4cc9f0;
+  --color-accent-strong: #7ad8f5;
+  --color-ok: #3ddc97;
+  --color-warn: #ffb547;
+  --color-bad: #ff5c6c;
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-base);
+  background-image:
+    radial-gradient(900px 500px at 12% -10%, rgb(76 201 240 / 0.16), transparent 60%),
+    radial-gradient(700px 420px at 100% 8%, rgb(122 92 255 / 0.12), transparent 60%);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

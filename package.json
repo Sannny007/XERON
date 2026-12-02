@@ -3,15 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "workspaces": [
+    "workspaces": [
     "apps/api",
+    "apps/web",
     "packages/contracts"
   ],
   "engines": {
     "node": ">=22"
   },
-  "scripts": {
+    "scripts": {
     "dev:api": "npm run dev --workspace @xeron/api",
+    "dev:web": "npm run dev --workspace web",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
