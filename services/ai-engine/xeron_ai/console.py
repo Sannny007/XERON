@@ -1,0 +1,8 @@
+from __future__ import annotations
+
+import sys
+
+
+def configure_utf8_console() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")

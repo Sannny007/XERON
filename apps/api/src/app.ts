@@ -4,12 +4,23 @@ import { AppError, toErrorBody } from './errors.js';
 import type { AuditLog } from './modules/audit/audit.js';
 import { createChatRouter } from './modules/chat/chat.routes.js';
 import { ChatService } from './modules/chat/chat.service.js';
+import { createVoiceRouter, type VoiceTranscriber } from './modules/voice/voice.routes.js';
 import type { TaskRepository } from './modules/tasks/task.repository.js';
 import { createTaskRouter } from './modules/tasks/task.routes.js';
+import type { WindowsActions } from './modules/windows/windows.actions.js';
+import type { WindowsFileActions } from './modules/windows/windows.files.js';
+import { createMemoryRouter } from './modules/memory/memory.routes.js';
+import type { MemoryRepository } from './modules/memory/memory.repository.js';
+import type { ChatSessionRepository } from './modules/chat/session.repository.js';
 
 export interface AppDependencies {
   tasks: TaskRepository;
   audit: AuditLog;
+  voice: VoiceTranscriber;
+  windows: WindowsActions;
+  windowsFiles: WindowsFileActions;
+  memories: MemoryRepository;
+  chatSessions: ChatSessionRepository;
 }
 
 const ALLOWED_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '[::1]']);
@@ -67,6 +78,7 @@ export function createApp(config: AppConfig, deps: AppDependencies): express.Exp
   app.use(hostGuard);
   app.use(securityHeaders);
   app.use(originGuard);
+  app.use('/api/v1/voice', createVoiceRouter(deps.voice));
   app.use(requireJson);
   
   app.use(express.json({ limit: '100kb' }));
@@ -81,9 +93,16 @@ export function createApp(config: AppConfig, deps: AppDependencies): express.Exp
     });
   });
 
-  const chat = new ChatService({ tasks: deps.tasks, audit: deps.audit });
+  const chat = new ChatService({
+    tasks: deps.tasks,
+    audit: deps.audit,
+    windows: deps.windows,
+    windowsFiles: deps.windowsFiles,
+    memories: deps.memories,
+  });
   app.use('/api/v1/tasks', createTaskRouter(deps.tasks, deps.audit));
-  app.use('/api/v1/chat', createChatRouter(chat));
+  app.use('/api/v1/memories', createMemoryRouter(deps.memories, deps.audit));
+  app.use('/api/v1/chat', createChatRouter(chat, deps.chatSessions));
 
   app.use((_req: Request, _res: Response, next: NextFunction) => {
     next(new AppError(404, 'NOT_FOUND', 'Route not found.'));

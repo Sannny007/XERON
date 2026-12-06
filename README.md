@@ -3,8 +3,7 @@
 XERON is a secure, offline-first, dual-device personal AI companion for **Windows** and **Android**.
 It is inspired by the idea of JARVIS, but it is a real engineering project with real limits.
 
-> **Status: Milestone 1 (repository foundation).**
-> No application code exists yet. Nothing below is claimed as working until it is built and tested.
+> **Current status:** local API/SQLite, task and user-controlled memory features, limited confirmation-gated Windows actions, a Tailwind dashboard, and experimental local voice code exist. Core chat commands now accept English, Hinglish, and common Devanagari phrases. The custom model is not a general answer generator; speech recognition and wake-word behavior are not yet reliable, and Android is still a placeholder.
 
 ## Goals
 
@@ -65,6 +64,21 @@ It is inspired by the idea of JARVIS, but it is a real engineering project with 
 
 Node.js v26.12.1, npm 11.16.0, Python 3.14.0, Git 2.54.0, VS Code 1.143.1, PowerShell 7.6.9.
 Python 3.14 and Node 26 compatibility with AI and tooling dependencies will be evaluated before packages are installed.
+
+## Voice-only mode (experimental)
+
+The dashboard is optional. Start the local API in one terminal:
+
+    npm run start --workspace @xeron/api
+
+Then start the microphone assistant in another:
+
+    Push-Location services\ai-engine
+    & .\.venv\Scripts\python.exe -m xeron_ai.voice_loop --hands-free
+
+Say “Hey XERON” to begin a turn. XERON reads the transcript back and requires a spoken “haan” before sending it. Audio is held in memory and is not saved. Local speech output selects an installed Hindi (`hi-IN`) Windows voice and fails clearly if one is unavailable. Use headphones to reduce voice feedback into the microphone. Press Ctrl+C to stop the listener.
+
+This mode is not ready for unattended startup: the current from-scratch STT has failed held-out accuracy checks, so it may miss the wake phrase or misunderstand speech. Do not rely on it for unsupervised actions until the model is retrained and tested with the owner’s microphone.
 
 ## Documentation
 

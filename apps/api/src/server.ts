@@ -6,7 +6,12 @@ import { loadConfig } from './config.js';
 import { openDatabase } from './db/connection.js';
 import { runMigrations } from './db/migrate.js';
 import { FileAuditLog } from './modules/audit/audit.js';
-import { SqliteTaskRepository } from './modules/tasks/task.sqlite.repository.js';
+import { SqliteTaskRepository } from './modules/tasks/task.sql.repository.js';
+import { createLocalVoiceService } from './modules/voice/voice.transcriber.js';
+import { createWindowsActions } from './modules/windows/windows.actions.js';
+import { createWindowsFileActions } from './modules/windows/windows.files.js';
+import { SqliteMemoryRepository } from './modules/memory/memory.sql.repository.js';
+import { SqliteChatSessionRepository } from './modules/chat/session.repository.js';
 
 const config = loadConfig();
 
@@ -20,6 +25,11 @@ const applied = runMigrations(db);
 const app = createApp(config, {
   tasks: new SqliteTaskRepository(db),
   audit: new FileAuditLog(path.join(dataDir, 'audit.log')),
+  voice: createLocalVoiceService(),
+  windows: createWindowsActions(),
+  windowsFiles: createWindowsFileActions(),
+  memories: new SqliteMemoryRepository(db),
+  chatSessions: new SqliteChatSessionRepository(db),
 });
 
 const server = app.listen(config.port, config.host, () => {

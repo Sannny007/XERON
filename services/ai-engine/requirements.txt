@@ -1,0 +1,4 @@
+# Install torch separately, with the CPU index:
+#   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy
+sounddevice>=0.5,<1

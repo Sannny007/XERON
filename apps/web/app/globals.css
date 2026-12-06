@@ -35,3 +35,42 @@ body {
     animation: none !important;
   }
 }
+
+@keyframes xeron-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.015);
+  }
+}
+
+@keyframes xeron-orbit {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.9;
+  }
+}
+
+.xeron-avatar-breathe {
+  animation: xeron-breathe 4s ease-in-out infinite;
+}
+
+.xeron-orbit {
+  animation: xeron-orbit 5s ease-in-out infinite;
+}
+
+[data-state="listening"] .xeron-orbit,
+[data-state="speaking"] .xeron-orbit {
+  animation-duration: 1.4s;
+}
+
+[data-state="thinking"] .xeron-orbit {
+  animation-duration: 2.2s;
+}

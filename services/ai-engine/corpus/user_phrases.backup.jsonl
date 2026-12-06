@@ -1,0 +1,73 @@
+{"text": "bhai time kitna hua", "label": "time"}
+{"text": "aaj kya tareekh hai yaar", "label": "date"}
+{"text": "mere saare kaam dikha do", "label": "list_tasks"}
+{"text": "add task mummy ko call karna", "label": "add_task"}
+{"text": "task 2 complete kar diya maine", "label": "complete_task"}
+{"text": "task 3 ko hata do", "label": "delete_task"}
+{"text": "ram ka kya haal hai", "label": "system_status"}
+{"text": "kaun ho tum", "label": "who"}
+{"text": "arre waah shukriya", "label": "thanks"}
+{"text": "haan kar do", "label": "confirm_yes"}
+{"text": "nahi rehne do", "label": "confirm_no"}
+{"text": "aaj barish hogi kya", "label": "unknown"}
+{"text": "Hello xeron", "label": "greet"}
+{"text": "hlo xeron", "label": "greet"}
+{"text": "kya ho rha xeron", "label": "greet"}
+{"text": "kya kar rhe ho xeron", "label": "greet"}
+{"text": "kaise ho xeron", "label": "greet"}
+{"text": "Hii xeron", "label": "greet"}
+{"text": "hi xeron", "label": "greet"}
+{"text": "hey xeron", "label": "greet"}
+{"text": "aur xeron", "label": "greet"}
+{"text": "xeron", "label": "greet"}
+{"text": "JEERON", "label": "greet"}
+{"text": "ZEERON", "label": "greet"}
+{"text": "GRON", "label": "greet"}
+{"text": "namaste xeron", "label": "greet"}
+{"text": "Ram Ram Xeron", "label": "greet"}
+{"text": "Jai shree ram xeron", "label": "greet"}
+{"text": "Aur batao kya chal rha hai", "label": "greet"}
+{"text": "wake up xeron", "label": "greet"}
+{"text": "see xeron", "label": "greet"}
+{"text": "look xeron", "label": "greet"}
+{"text": "time batao xeron", "label": "greet"}
+{"text": "youtube open karo", "label": "greet"}
+{"text": "youtube app se music play karo", "label": "greet"}
+{"text": "youtube se music lagao", "label": "greet"}
+{"text": "bhojpuri music bajao", "label": "greet"}
+{"text": "gaana bajao", "label": "greet"}
+{"text": "song play karo", "label": "greet"}
+{"text": "time kya hua hai", "label": "greet"}
+{"text": "kitne baj rhe hai", "label": "greet"}
+{"text": "system shut down kardo", "label": "greet"}
+{"text": "file open karo", "label": "greet"}
+{"text": "folder open karo", "label": "greet"}
+{"text": "charging status batao", "label": "greet"}
+{"text": "mera laptop kitna percent charge hai", "label": "greet"}
+{"text": "Ram kitni use ho rhi hai", "label": "greet"}
+{"text": "system status", "label": "greet"}
+{"text": "aaj ka task", "label": "greet"}
+{"text": "today's task", "label": "greet"}
+{"text": "aaj hme kya kya kaam karna hai", "label": "greet"}
+{"text": "aaj kya karna", "label": "greet"}
+{"text": "ye task add karo", "label": "greet"}
+{"text": "ye task delete kardo", "label": "greet"}
+{"text": "ye task hata do", "label": "greet"}
+{"text": "isko remove kardo", "label": "greet"}
+{"text": "mujhe coding me help karo", "label": "greet"}
+{"text": "aaj ka temperature batao", "label": "greet"}
+{"text": "kya aaj barish hogi", "label": "greet"}
+{"text": "aaj ka weather report batao", "label": "greet"}
+{"text": "aaj ki date batao", "label": "greet"}
+{"text": "aaj ka din batao", "label": "greet"}
+{"text": "aaj kaun sa din hai", "label": "greet"}
+{"text": "aaj ki tarikh batao", "label": "greet"}
+{"text": "aaj kya tarikh hai", "label": "greet"}
+{"text": "google open karo", "label": "greet"}
+{"text": "brave browser open karo", "label": "greet"}
+{"text": "search karo", "label": "greet"}
+{"text": "Help me in coding", "label": "greet"}
+{"text": "is task ko hata do", "label": "greet"}
+{"text": "ye task complete ho gya hai", "label": "greet"}
+{"text": "ye kya hai", "label": "greet"}
+{"text": "iske baare me batao", "label": "greet"}

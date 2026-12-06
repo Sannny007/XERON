@@ -1,0 +1,897 @@
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+from collections import deque
+from threading import Lock
+from typing import Any, Generator
+
+import numpy as np
+
+
+# ============================================================
+# Configuration
+# ============================================================
+
+API_BASE_URL = "http://127.0.0.1:4800"
+CHAT_ENDPOINT = f"{API_BASE_URL}/api/v1/chat"
+
+DEFAULT_INPUT_DEVICE = 12
+DEFAULT_SAMPLE_WINDOW = 3.0
+DEFAULT_HOP_SECONDS = 0.75
+
+WAKE_PHRASE = "hey xeron"
+
+PROJECT_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "..")
+)
+
+VOICE_ENGINE_DIR = os.path.join(
+    PROJECT_ROOT,
+    "services",
+    "voice-engine",
+)
+
+SPEAK_SCRIPT = os.path.join(
+    VOICE_ENGINE_DIR,
+    "speak.ps1",
+)
+
+
+# ============================================================
+# Utility
+# ============================================================
+
+def normalize_text(text: str) -> str:
+    text = text.lower().strip()
+    text = re.sub(r"[^\w\s]", " ", text)
+    text = re.sub(r"\s+", " ", text)
+    return text
+
+
+def check_api_connection() -> bool:
+    url = f"{API_BASE_URL}/api/v1/health"
+
+    try:
+        request = urllib.request.Request(
+            url,
+            method="GET",
+        )
+
+        with urllib.request.urlopen(
+            request,
+            timeout=3,
+        ) as response:
+            return response.status == 200
+
+    except Exception:
+        return False
+
+
+def send_chat_message(
+    message: str,
+    session_id: str,
+) -> dict[str, Any]:
+
+    payload = {
+        "message": message,
+        "sessionId": session_id,
+    }
+
+    data = json.dumps(payload).encode("utf-8")
+
+    request = urllib.request.Request(
+        CHAT_ENDPOINT,
+        data=data,
+        headers={
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(
+            request,
+            timeout=60,
+        ) as response:
+
+            result = json.loads(
+                response.read().decode("utf-8")
+            )
+
+            if not isinstance(result, dict):
+                raise RuntimeError("Invalid API response.")
+
+            return result
+
+    except urllib.error.HTTPError as error:
+        details = error.read().decode(
+            "utf-8",
+            errors="replace",
+        )
+
+        raise RuntimeError(
+            f"API HTTP error {error.code}: {details}"
+        ) from error
+
+    except urllib.error.URLError as error:
+        raise RuntimeError(
+            f"Could not connect to XERON API: {error}"
+        ) from error
+
+
+def extract_reply(result: dict[str, Any]) -> str:
+    """
+    Extract assistant reply from the API response.
+
+    Supports common response field names. If your API uses
+    another response shape, adjust this function accordingly.
+    """
+
+    for key in (
+        "reply",
+        "response",
+        "message",
+        "text",
+    ):
+        value = result.get(key)
+
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+
+    data = result.get("data")
+
+    if isinstance(data, dict):
+        for key in (
+            "reply",
+            "response",
+            "message",
+            "text",
+        ):
+            value = data.get(key)
+
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+
+    return "Sir, API se response mila hai, lekin reply text available nahi hai."
+
+
+# ============================================================
+# Microphone
+# ============================================================
+
+def get_input_device_info(
+    device_id: int = DEFAULT_INPUT_DEVICE,
+) -> tuple[dict[str, Any], int]:
+
+    import sounddevice as sd
+
+    if device_id < 0:
+        raise ValueError(
+            "Microphone device ID must be non-negative."
+        )
+
+    device = sd.query_devices(
+        device_id,
+        "input",
+    )
+
+    if int(device["max_input_channels"]) < 1:
+        raise RuntimeError(
+            "Selected device has no microphone input."
+        )
+
+    sample_rate = int(
+        round(float(device["default_samplerate"]))
+    )
+
+    if sample_rate <= 0:
+        raise RuntimeError(
+            "Invalid microphone sample rate."
+        )
+
+    sd.check_input_settings(
+        device=device_id,
+        channels=1,
+        dtype="float32",
+        samplerate=sample_rate,
+    )
+
+    return device, sample_rate
+
+
+def capture_audio(
+    seconds: float,
+    device_id: int = DEFAULT_INPUT_DEVICE,
+) -> tuple[np.ndarray, int]:
+
+    import sounddevice as sd
+
+    if seconds <= 0:
+        raise ValueError(
+            "Recording duration must be positive."
+        )
+
+    device, sample_rate = get_input_device_info(
+        device_id
+    )
+
+    print(
+        f"Microphone: {device['name']} "
+        f"({sample_rate} Hz)"
+    )
+
+    audio = sd.rec(
+        int(seconds * sample_rate),
+        samplerate=sample_rate,
+        channels=1,
+        dtype="float32",
+        device=device_id,
+    )
+
+    sd.wait()
+
+    return audio.reshape(-1), sample_rate
+
+
+def stream_audio_windows(
+    *,
+    window_seconds: float = DEFAULT_SAMPLE_WINDOW,
+    hop_seconds: float = DEFAULT_HOP_SECONDS,
+    device_id: int = DEFAULT_INPUT_DEVICE,
+) -> Generator[tuple[np.ndarray, int], None, None]:
+
+    import sounddevice as sd
+
+    if window_seconds <= 0 or hop_seconds <= 0:
+        raise ValueError(
+            "Window and hop durations must be positive."
+        )
+
+    device, sample_rate = get_input_device_info(
+        device_id
+    )
+
+    window_frames = int(
+        window_seconds * sample_rate
+    )
+
+    hop_frames = int(
+        hop_seconds * sample_rate
+    )
+
+    if window_frames <= 0 or hop_frames <= 0:
+        raise ValueError(
+            "Invalid audio window configuration."
+        )
+
+    audio_buffer: deque[np.ndarray] = deque()
+    buffer_lock = Lock()
+
+    total_frames = 0
+    frames_since_emit = 0
+
+    def audio_callback(
+        indata: np.ndarray,
+        frames: int,
+        time_info: Any,
+        status: Any,
+    ) -> None:
+
+        nonlocal total_frames
+        nonlocal frames_since_emit
+
+        if status:
+            print(
+                f"[AUDIO WARNING] {status}",
+                file=sys.stderr,
+            )
+
+        chunk = indata[:, 0].copy()
+
+        with buffer_lock:
+            audio_buffer.append(chunk)
+
+            total_frames += frames
+            frames_since_emit += frames
+
+            while total_frames > window_frames:
+                oldest = audio_buffer.popleft()
+
+                total_frames -= len(oldest)
+
+    print(
+        f"Microphone: {device['name']} "
+        f"({sample_rate} Hz)"
+    )
+
+    print(
+        "Listening locally. "
+        "Audio is held in a short memory buffer."
+    )
+
+    with sd.InputStream(
+        device=device_id,
+        samplerate=sample_rate,
+        channels=1,
+        dtype="float32",
+        callback=audio_callback,
+        blocksize=0,
+    ):
+
+        while True:
+
+            time.sleep(0.05)
+
+            with buffer_lock:
+
+                if total_frames < window_frames:
+                    continue
+
+                if frames_since_emit < hop_frames:
+                    continue
+
+                frames_since_emit = 0
+
+                chunks = list(audio_buffer)
+
+                audio = np.concatenate(chunks)
+
+                if len(audio) > window_frames:
+                    audio = audio[-window_frames:]
+
+            yield audio.copy(), sample_rate
+
+
+# ============================================================
+# STT
+# ============================================================
+
+def load_stt_components(
+    checkpoint_path: str,
+    tokenizer_path: str,
+) -> tuple[Any, Any]:
+
+    from xeron_ai.stt import load_stt_model
+
+    model, tokenizer = load_stt_model(
+        checkpoint_path,
+        tokenizer_path,
+    )
+
+    return model, tokenizer
+
+
+def transcribe_audio(
+    audio: np.ndarray,
+    sample_rate: int,
+    model: Any,
+    tokenizer: Any,
+) -> str:
+
+    from xeron_ai.stt_audio import (
+        extract_features,
+        resample_audio,
+    )
+
+    if audio.size == 0:
+        return ""
+
+    audio = np.asarray(
+        audio,
+        dtype=np.float32,
+    )
+
+    processed_audio = resample_audio(
+        audio,
+        sample_rate,
+    )
+
+    features = extract_features(
+        processed_audio
+    )
+
+    model.eval()
+
+    import torch
+
+    with torch.no_grad():
+        transcript = model.transcribe(
+            features,
+            tokenizer,
+        )
+
+    if not isinstance(transcript, str):
+        return ""
+
+    return transcript.strip()
+
+
+# ============================================================
+# Wake Phrase
+# ============================================================
+
+def matches_wake_phrase(
+    transcript: str,
+    wake_phrase: str = WAKE_PHRASE,
+) -> bool:
+
+    normalized_transcript = normalize_text(
+        transcript
+    )
+
+    normalized_wake_phrase = normalize_text(
+        wake_phrase
+    )
+
+    if not normalized_transcript:
+        return False
+
+    return (
+        normalized_wake_phrase
+        in normalized_transcript
+    )
+
+
+# ============================================================
+# Speech Output
+# ============================================================
+
+def speak_response(
+    text: str,
+    enabled: bool = True,
+) -> None:
+
+    if not enabled or not text.strip():
+        return
+
+    if not os.path.isfile(SPEAK_SCRIPT):
+        print(
+            "[SPEECH WARNING] speak.ps1 not found."
+        )
+        return
+
+    command = [
+        "powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        SPEAK_SCRIPT,
+        "-Text",
+        text,
+    ]
+
+    try:
+        process = subprocess.Popen(
+            command,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        _, error = process.communicate(
+            timeout=90
+        )
+
+        if process.returncode != 0:
+            print(
+                "[SPEECH WARNING] "
+                f"Speech process exited with code "
+                f"{process.returncode}."
+            )
+
+            if error:
+                print(error.strip())
+
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.communicate()
+
+        print(
+            "[SPEECH WARNING] Speech process timed out."
+        )
+
+    except Exception as error:
+        print(
+            f"[SPEECH WARNING] {error}"
+        )
+
+
+# ============================================================
+# Conversation
+# ============================================================
+
+def get_user_confirmation(
+    model: Any,
+    tokenizer: Any,
+    device_id: int,
+) -> bool:
+
+    print(
+        "\n[XERON] Listening for confirmation..."
+    )
+
+    audio, sample_rate = capture_audio(
+        2.5,
+        device_id=device_id,
+    )
+
+    transcript = transcribe_audio(
+        audio,
+        sample_rate,
+        model,
+        tokenizer,
+    )
+
+    print(
+        f"[CONFIRMATION] {transcript}"
+    )
+
+    normalized = normalize_text(
+        transcript
+    )
+
+    affirmative = {
+        "yes",
+        "haan",
+        "han",
+        "ha",
+        "ji",
+        "yes xeron",
+        "haan xeron",
+    }
+
+    negative = {
+        "no",
+        "nahi",
+        "nahin",
+        "cancel",
+        "stop",
+    }
+
+    if normalized in affirmative:
+        return True
+
+    if normalized in negative:
+        return False
+
+    print(
+        "[XERON] Confirmation unclear. "
+        "Request cancelled for safety."
+    )
+
+    return False
+
+
+def process_user_message(
+    message: str,
+    session_id: str,
+    speak: bool,
+) -> None:
+
+    if not message.strip():
+        return
+
+    print(
+        f"\n[YOU] {message}"
+    )
+
+    try:
+        result = send_chat_message(
+            message,
+            session_id,
+        )
+
+        reply = extract_reply(result)
+
+        print(
+            f"\n[XERON] {reply}\n"
+        )
+
+        speak_response(
+            reply,
+            enabled=speak,
+        )
+
+    except Exception as error:
+        print(
+            f"[API ERROR] {error}"
+        )
+
+
+# ============================================================
+# Hands-free Voice Loop
+# ============================================================
+
+def run_voice_only_loop(
+    model: Any,
+    tokenizer: Any,
+    *,
+    session_id: str = "default",
+    wake_phrase: str = WAKE_PHRASE,
+    speak: bool = False,
+    input_device: int = DEFAULT_INPUT_DEVICE,
+) -> None:
+
+    if not check_api_connection():
+        raise RuntimeError(
+            "XERON API unavailable. "
+            "Start the API before running voice mode."
+        )
+
+    print(
+        "\n[XERON] Main API brain connected."
+    )
+
+    print(
+        "\nVoice-only mode active. "
+        f"Say '{wake_phrase}' to start. "
+        "Press Ctrl+C to stop."
+    )
+
+    print(
+        "No audio is saved."
+    )
+
+    speak_response(
+        "Sir, XERON is ready.",
+        enabled=speak,
+    )
+
+    try:
+
+        for audio, sample_rate in stream_audio_windows(
+            device_id=input_device,
+        ):
+
+            transcript = transcribe_audio(
+                audio,
+                sample_rate,
+                model,
+                tokenizer,
+            )
+
+            if not transcript:
+                continue
+
+            print(
+                f"[WAKE CHECK] Heard: '{transcript}'"
+            )
+
+            if not matches_wake_phrase(
+                transcript,
+                wake_phrase,
+            ):
+                continue
+
+            print(
+                "\n[XERON] Yes Sir. Listening."
+            )
+
+            speak_response(
+                "Yes Sir, boliye.",
+                enabled=speak,
+            )
+
+            user_audio, user_rate = capture_audio(
+                5.0,
+                device_id=input_device,
+            )
+
+            message = transcribe_audio(
+                user_audio,
+                user_rate,
+                model,
+                tokenizer,
+            )
+
+            if not message:
+                print(
+                    "[XERON] Speech samajh nahi aayi."
+                )
+                continue
+
+            print(
+                f"[RECOGNIZED] {message}"
+            )
+
+            process_user_message(
+                message,
+                session_id,
+                speak,
+            )
+
+    except KeyboardInterrupt:
+        print(
+            "\n[XERON] Voice mode stopped."
+        )
+
+
+# ============================================================
+# Manual Push-to-talk
+# ============================================================
+
+def run_voice_loop(
+    model: Any,
+    tokenizer: Any,
+    *,
+    session_id: str = "default",
+    seconds: float = 5.0,
+    speak: bool = False,
+    input_device: int = DEFAULT_INPUT_DEVICE,
+) -> None:
+
+    if not check_api_connection():
+        raise RuntimeError(
+            "XERON API unavailable."
+        )
+
+    print(
+        "\n[XERON] Voice mode connected."
+    )
+
+    print(
+        "Press Enter to speak. "
+        "Type 'exit' to stop."
+    )
+
+    while True:
+
+        command = input(
+            "\n[YOU] Press Enter: "
+        )
+
+        if command.strip().lower() in {
+            "exit",
+            "quit",
+            "stop",
+        }:
+            break
+
+        audio, sample_rate = capture_audio(
+            seconds,
+            device_id=input_device,
+        )
+
+        message = transcribe_audio(
+            audio,
+            sample_rate,
+            model,
+            tokenizer,
+        )
+
+        if not message:
+            print(
+                "[XERON] No speech recognized."
+            )
+            continue
+
+        process_user_message(
+            message,
+            session_id,
+            speak,
+        )
+
+
+# ============================================================
+# CLI
+# ============================================================
+
+def main() -> None:
+
+    parser = argparse.ArgumentParser(
+        description="XERON Voice Interface"
+    )
+
+    parser.add_argument(
+        "--checkpoint",
+        required=True,
+        help="STT model checkpoint path.",
+    )
+
+    parser.add_argument(
+        "--tokenizer",
+        required=True,
+        help="STT tokenizer path.",
+    )
+
+    parser.add_argument(
+        "--seconds",
+        type=float,
+        default=5.0,
+        help="Manual recording duration.",
+    )
+
+    parser.add_argument(
+        "--speak",
+        action="store_true",
+        help="Enable speech output.",
+    )
+
+    parser.add_argument(
+        "--hands-free",
+        action="store_true",
+        help="Enable hands-free wake phrase mode.",
+    )
+
+    parser.add_argument(
+        "--wake-phrase",
+        type=str,
+        default=WAKE_PHRASE,
+        help="Wake phrase.",
+    )
+
+    parser.add_argument(
+        "--input-device",
+        type=int,
+        default=DEFAULT_INPUT_DEVICE,
+        help="Microphone device ID. Default: 12.",
+    )
+
+    parser.add_argument(
+        "--session-id",
+        type=str,
+        default="default",
+        help="API conversation session ID.",
+    )
+
+    args = parser.parse_args()
+
+    if not os.path.isfile(args.checkpoint):
+        raise FileNotFoundError(
+            f"STT checkpoint not found: {args.checkpoint}"
+        )
+
+    if not os.path.isfile(args.tokenizer):
+        raise FileNotFoundError(
+            f"Tokenizer not found: {args.tokenizer}"
+        )
+
+    print(
+        "[XERON] Loading from-scratch STT model..."
+    )
+
+    model, tokenizer = load_stt_components(
+        args.checkpoint,
+        args.tokenizer,
+    )
+
+    print(
+        "[XERON] STT model loaded."
+    )
+
+    if args.hands_free:
+
+        run_voice_only_loop(
+            model,
+            tokenizer,
+            session_id=args.session_id,
+            wake_phrase=args.wake_phrase,
+            speak=args.speak,
+            input_device=args.input_device,
+        )
+
+    else:
+
+        run_voice_loop(
+            model,
+            tokenizer,
+            session_id=args.session_id,
+            seconds=args.seconds,
+            speak=args.speak,
+            input_device=args.input_device,
+        )
+
+
+if __name__ == "__main__":
+    main()
