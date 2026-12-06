@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* XERON design tokens (see docs/architecture/DESIGN_SYSTEM.md). */
 @theme {
   --color-base: #07090f;
   --color-raised: #0d111c;

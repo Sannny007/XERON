@@ -59,7 +59,6 @@ export function StatusChips() {
   );
 }
 
-// Labels must stay honest: "Working" only when automated tests pass.
 const MODULES: Array<[string, Tone, string]> = [
   ["Local API (Express)", "ok", "Working"],
   ["SQLite persistence", "ok", "Working"],

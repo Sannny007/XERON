@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  // Loopback only: the local API must never listen on the network by accident.
   XERON_API_HOST: z.literal('127.0.0.1').default('127.0.0.1'),
   XERON_API_PORT: z.coerce.number().int().min(0).max(65535).default(4800),
 });

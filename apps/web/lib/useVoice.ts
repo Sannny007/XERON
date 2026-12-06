@@ -3,9 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 
-// TEMPORARY placeholder (ADR-0007, ADR-0008): uses the voices of the operating system.
-// Those are pretrained models we did not build. Only local voices are used (never online
-// ones) and speaking is OFF by default. XERON's own voice engine will replace this hook.
 
 const KEY = 'xeron.voice';
 
@@ -43,7 +40,6 @@ export function useVoice() {
       setEnabled(saved.on === true);
       if (saved.voice) setVoiceUri(saved.voice);
     } catch {
-      // Storage can be unavailable; defaults stay.
     }
 
     const load = () => {
@@ -73,7 +69,6 @@ export function useVoice() {
     try {
       localStorage.setItem(KEY, JSON.stringify({ on, voice }));
     } catch {
-      // ignore
     }
   };
 

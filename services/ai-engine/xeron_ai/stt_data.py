@@ -81,7 +81,6 @@ class STTDataset(Dataset):
 
                 candidate = (self.dataset_dir / relative_path).resolve()
 
-                # Prevent paths from escaping the selected dataset directory.
                 if not candidate.is_relative_to(self.dataset_dir):
                     raise ValueError(
                         f"Unsafe audio path at TSV line {line_number}."
@@ -207,10 +206,8 @@ def collate_ctc_batch(samples: list[dict[str, Any]]) -> dict[str, Any]:
         dtype=torch.long,
     )
 
-    # Two stride-2 convolutions in STTModel produce ceil(time / 4) frames.
     output_lengths = (feature_lengths + 3) // 4
 
-    # CTC needs an extra frame for each adjacent repeated target token.
     minimum_ctc_lengths = torch.tensor(
         [
             target.numel()

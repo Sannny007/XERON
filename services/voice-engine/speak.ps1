@@ -28,7 +28,6 @@ try {
 
     $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
 
-    # Preferred voices: exact names first.
     $preferredVoices = if ($Culture -eq "hi-IN") {
         @(
             "Microsoft Hemant",
@@ -62,7 +61,6 @@ try {
         }
     }
 
-    # Fallback: find any enabled voice for the requested culture.
     if ($null -eq $selectedVoice) {
         $selectedVoice = $installedVoices |
             Where-Object {
@@ -91,7 +89,6 @@ if ($null -eq $selectedVoice) {
 
     $synth.SelectVoice($selectedVoice.VoiceInfo.Name)
 
-    # Keep speech controlled and slightly slow.
     switch ($VoiceStyle) {
         "calm" {
             $synth.Rate = -1

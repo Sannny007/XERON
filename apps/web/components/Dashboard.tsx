@@ -24,7 +24,6 @@ export default function Dashboard() {
       setTasks(taskResult.tasks);
       setMemories(memoryResult.memories);
     } catch {
-      // The status chip already shows when the API is offline.
     }
   }, []);
 

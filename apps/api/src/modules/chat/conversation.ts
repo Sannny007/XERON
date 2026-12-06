@@ -74,7 +74,6 @@ export function buildConversationReply(
 
   return "Is sawal ka abhi mere paas verified jawab nahi hai. Mera general knowledge engine abhi development mein hai.";
 
-  // Identity and conversation recall
   if (
     isMatch(
       text,
@@ -108,14 +107,12 @@ export function buildConversationReply(
       : "Abhi conversation shuru hui hai. Tum kisi bhi topic se shuru kar sakte ho.";
   }
 
-  // Name introduction
   const introducedName = extractName(message);
 
   if (introducedName) {
     return `Achha ${introducedName}, tumse baat karke achha laga. Batao, kya chal raha hai?`;
   }
 
-  // Greetings
   if (
     isMatch(text, /^(?:hello|hi|hey|namaste|namaskar|नमस्ते|नमस्कार)[!. ]*$/iu)
   ) {
@@ -124,7 +121,6 @@ export function buildConversationReply(
       : "Hey! Main yahin hoon. Bolo, kya chal raha hai?";
   }
 
-  // Presence check
   if (
     isMatch(
       text,
@@ -134,14 +130,12 @@ export function buildConversationReply(
     return "Haan, main yahin hoon. Tumhari baat sun raha hoon.";
   }
 
-  // Social conversation
   if (
     isMatch(text, /(?:how are you|kaise ho|kya haal hai|कैसे हो|क्या हाल है)/iu)
   ) {
     return "Main badhiya hoon aur tumse baat karne ke liye ready hoon. Tum kaise ho?";
   }
 
-  // Emotional responses
   if (
     isMatch(
       text,
@@ -169,7 +163,6 @@ export function buildConversationReply(
     return "Samajh raha hoon. Kya hua? Aaram se batao, pehle poori baat samajhte hain.";
   }
 
-  // Learning and work context
   if (
     isMatch(
       text,
@@ -179,7 +172,6 @@ export function buildConversationReply(
     return "Achha! Tum kis cheez par kaam ya padhai kar rahe ho? Main tumhare saath step-by-step discuss kar sakta hoon.";
   }
 
-  // Capabilities
   if (
     isMatch(
       text,
@@ -189,7 +181,6 @@ export function buildConversationReply(
     return "Main conversation kar sakta hoon, current session ki baatein yaad rakh sakta hoon aur XERON ke available tasks aur laptop features mein help kar sakta hoon. Meri general reasoning abhi development mein hai.";
   }
 
-  // Follow-up handling
   if (
     isMatch(
       text,
@@ -218,7 +209,6 @@ export function buildConversationReply(
       : "Theek hai. Bolo, kya baat hai?";
   }
 
-  // Farewell
   if (
     isMatch(
       text,
@@ -228,7 +218,6 @@ export function buildConversationReply(
     return "Theek hai. Jab bhi zaroorat ho, mujhe bula lena. Good night!";
   }
 
-  // Context-aware fallback
   if (previousUserNormalized && previousAssistant) {
     return "Achha, main tumhari baat samajhne ki koshish kar raha hoon. Thoda aur batao, tumhara matlab kya hai?";
   }

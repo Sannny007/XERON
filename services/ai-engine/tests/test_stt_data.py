@@ -165,8 +165,6 @@ class TestCTCCollation(unittest.TestCase):
         self.assertEqual(batch["targets"].tolist(), [2, 3, 4, 5, 6])
 
     def test_ctc_repeated_tokens_need_extra_frame(self):
-        # 8 feature frames become 2 model output frames.
-        # [2, 2] needs at least 3 CTC frames.
         with self.assertRaises(ValueError):
             collate_ctc_batch([
                 self.make_sample(8, [2, 2]),

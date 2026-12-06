@@ -23,9 +23,6 @@ from uuid import uuid4
 import numpy as np
 
 
-# ============================================================
-# Configuration
-# ============================================================
 
 API_BASE_URL = "http://127.0.0.1:4800"
 CHAT_ENDPOINT = f"{API_BASE_URL}/api/v1/chat"
@@ -54,9 +51,6 @@ SPEAK_SCRIPT = os.path.join(
 MAX_SPEECH_TEXT = 500
 
 
-# ============================================================
-# Text utilities
-# ============================================================
 
 def normalize_text(text: str) -> str:
     text = text.lower().strip()
@@ -64,9 +58,6 @@ def normalize_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-# ============================================================
-# API
-# ============================================================
 
 def check_api_connection() -> bool:
     request = urllib.request.Request(
@@ -305,9 +296,6 @@ def save_approved_example(
     return sample_dir
 
 
-# ============================================================
-# Microphone
-# ============================================================
 
 def get_input_device_info(
     device_id: int = DEFAULT_INPUT_DEVICE,
@@ -524,9 +512,6 @@ def stream_audio_windows(
                 yield audio.copy(), sample_rate
 
 
-# ============================================================
-# STT
-# ============================================================
 
 def load_stt_components(
     checkpoint_path: str,
@@ -678,7 +663,6 @@ def transcribe_audio(
     ).strip()
 
 
-# Backward-compatible names used by the local WAV worker and voice-loop tests.
 def load_recognizer(
     checkpoint_path: str | os.PathLike[str],
     tokenizer_path: str | os.PathLike[str],
@@ -696,9 +680,6 @@ def audio_is_silent(audio: np.ndarray) -> bool:
     )
 
 
-# ============================================================
-# Wake phrase
-# ============================================================
 
 def matches_wake_phrase(
     transcript: str,
@@ -750,9 +731,6 @@ def is_stop_listening(transcript: str) -> bool:
     }
 
 
-# ============================================================
-# Speech output
-# ============================================================
 
 def speech_chunks(text: str) -> list[str]:
     chunks: list[str] = []
@@ -832,9 +810,6 @@ def speak_response(
             print("[VOICE] Speech error:", error)
 
 
-# ============================================================
-# Conversation
-# ============================================================
 
 def process_user_message(
     message: str,
@@ -879,9 +854,6 @@ def process_user_message(
         )
 
 
-# ============================================================
-# Hands-free voice loop
-# ============================================================
 
 def run_voice_only_loop(
     model: Any,
@@ -980,9 +952,6 @@ def run_voice_only_loop(
     finally:
         print("\n[XERON] Voice loop stopped.")
 
-# ============================================================
-# Manual voice loop
-# ============================================================
 
 def run_voice_loop(
     model: Any,
@@ -1088,9 +1057,6 @@ def run_voice_loop(
             )
 
 
-# ============================================================
-# CLI
-# ============================================================
 
 def main() -> None:
 

@@ -163,11 +163,9 @@ class STTModel(nn.Module):
         if torch.any(lengths > time_steps).item():
             raise ValueError("An input length exceeds the feature time dimension.")
 
-        # Conv1d expects [batch, features, time].
         encoded = features.transpose(1, 2)
         encoded = self.feature_extractor(encoded)
 
-        # GRU expects [batch, time, channels].
         encoded = encoded.transpose(1, 2)
         encoded = self.input_dropout(encoded)
 
@@ -192,7 +190,6 @@ class STTModel(nn.Module):
         encoded = self.output_dropout(encoded)
         logits = self.classifier(encoded)
 
-        # CTC expects [time, batch, classes] log probabilities.
         log_probs = logits.log_softmax(dim=-1).transpose(0, 1)
 
         return log_probs, output_lengths

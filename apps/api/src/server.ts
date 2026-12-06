@@ -15,7 +15,6 @@ import { SqliteChatSessionRepository } from './modules/chat/session.repository.j
 
 const config = loadConfig();
 
-// <repo>/data is git-ignored: the database and the audit log live there.
 const dataDir = fileURLToPath(new URL('../../../data', import.meta.url));
 mkdirSync(dataDir, { recursive: true });
 

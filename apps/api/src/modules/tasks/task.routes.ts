@@ -5,7 +5,6 @@ import { AppError } from '../../errors.js';
 import type { AuditLog } from '../audit/audit.js';
 import type { TaskRepository } from './task.repository.js';
 
-// A task id from the URL is untrusted input: validate it before using it.
 const IdSchema = z.uuid();
 
 export function createTaskRouter(tasks: TaskRepository, audit: AuditLog): express.Router {

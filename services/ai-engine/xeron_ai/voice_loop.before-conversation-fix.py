@@ -45,7 +45,6 @@ API_CHAT_PATH = "/api/v1/chat"
 
 MAX_SPEECH_TEXT = 500
 
-# Local conversational memory, process ke dauraan.
 _LOCAL_HISTORY: deque[tuple[str, str]] = deque(maxlen=12)
 _LOCAL_USER_NAME: str | None = None
 

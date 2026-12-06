@@ -12,7 +12,6 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
-# Keep in sync with the Intent type in apps/api/src/modules/brain/interpret.ts
 INTENTS = [
     "greet", "thanks", "who", "help", "time", "date", "system_status", "list_tasks",
     "add_task", "complete_task", "delete_task", "confirm_yes", "confirm_no", "unknown",
@@ -116,7 +115,7 @@ def _augment(text: str, rng: random.Random) -> str:
         text = text.upper()
     elif roll < 0.30:
         text = text.title()
-    if rng.random() < 0.20 and len(text) > 4:  # typo: swap two neighbouring letters
+    if rng.random() < 0.20 and len(text) > 4:
         i = rng.randrange(len(text) - 1)
         text = text[:i] + text[i + 1] + text[i] + text[i + 2 :]
     return text
@@ -129,7 +128,7 @@ def generate(split: str, count: int, seed: int) -> list[Example]:
     pools = {intent: split_templates(intent)[0 if split == "train" else 1] for intent in INTENTS}
     examples = []
     for i in range(count):
-        intent = INTENTS[i % len(INTENTS)]  # balanced classes
+        intent = INTENTS[i % len(INTENTS)]
         template = rng.choice(pools[intent])
         examples.append(Example(_augment(_fill(template, rng), rng), intent))
     rng.shuffle(examples)

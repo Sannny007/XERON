@@ -16,12 +16,10 @@ export class FileAuditLog implements AuditLog {
         JSON.stringify({ time: new Date().toISOString(), action, outcome }) + '\n',
       );
     } catch {
-      // Logging must never crash the server.
     }
   }
 }
 
-// Used in tests
 
 export class MemoryAuditLog implements AuditLog {
   readonly entries: Array<{ action: string; outcome: string }> = [];

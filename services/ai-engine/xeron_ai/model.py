@@ -40,11 +40,11 @@ class SelfAttention(nn.Module):
         batch, steps, channels = x.shape
         q, k, v = self.qkv(x).chunk(3, dim=-1)
 
-        def split(t: torch.Tensor) -> torch.Tensor:  # (B, T, C) -> (B, heads, T, d_head)
+        def split(t: torch.Tensor) -> torch.Tensor:
             return t.view(batch, steps, self.n_heads, self.d_head).transpose(1, 2)
 
         q, k, v = split(q), split(k), split(v)
-        scores = q @ k.transpose(-2, -1) / math.sqrt(self.d_head)  # (B, heads, T, T)
+        scores = q @ k.transpose(-2, -1) / math.sqrt(self.d_head)
         scores = scores.masked_fill(pad_mask[:, None, None, :], float("-inf"))
         weights = self.drop(torch.softmax(scores, dim=-1))
         mixed = (weights @ v).transpose(1, 2).contiguous().view(batch, steps, channels)
@@ -79,9 +79,9 @@ class IntentModel(nn.Module):
         self.blocks = nn.ModuleList(Block(cfg) for _ in range(cfg.n_layers))
         self.ln_f = nn.LayerNorm(cfg.d_model)
         self.head = nn.Linear(cfg.d_model, cfg.num_labels)
-        self.apply(self._init_weights)  # random initialization
+        self.apply(self._init_weights)
         with torch.no_grad():
-            self.tok.weight[0].zero_()  # the padding vector stays zero
+            self.tok.weight[0].zero_()
 
     @staticmethod
     def _init_weights(module: nn.Module) -> None:

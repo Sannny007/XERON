@@ -178,7 +178,6 @@ class ConversationModel(nn.Module):
             if next_token == EOS:
                 break
             output.append(next_token)
-            # DailyDialog training lines end each turn with a newline.
             if next_token == 10 and len(output) > len(prompt):
                 break
         return output[len(prompt) :]
@@ -188,7 +187,6 @@ def find_dialogue_file(archive: Path, member_name: str) -> list[str]:
     normalized_target = member_name.replace("\\", "/").lower()
 
     with zipfile.ZipFile(archive) as bundle:
-        # First check files directly inside the main archive.
         candidates = [
             name for name in bundle.namelist()
             if name.replace("\\", "/").lower().endswith(normalized_target)
@@ -202,8 +200,6 @@ def find_dialogue_file(archive: Path, member_name: str) -> list[str]:
                 if line.strip()
             ]
 
-        # DailyDialog stores train, validation and test data
-        # in separate ZIP files inside the main ZIP.
         nested_archives = [
             name for name in bundle.namelist()
             if name.lower().endswith(".zip")
@@ -269,7 +265,6 @@ def format_dialogue(raw_line: str) -> str:
     formatted = []
     for index, turn in enumerate(turns):
         role = ROLE_USER if index % 2 == 0 else ROLE_XERON
-        # Keep source lines bounded and avoid control characters.
         turn = re.sub(r"\s+", " ", turn).strip()
         if turn:
             formatted.append(role + turn + "\n")
@@ -485,7 +480,6 @@ def chat() -> None:
             top_k=32,
         )
         reply = decode(generated).strip()
-        # Keep the first generated turn only and remove accidental role prefixes.
         reply = reply.split("\n", 1)[0].strip()
         reply = re.sub(r"^(User|XERON)\s*:\s*", "", reply, flags=re.IGNORECASE)
         if not reply:
