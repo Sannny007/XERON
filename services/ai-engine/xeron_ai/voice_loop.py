@@ -16,9 +16,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from collections import deque
-from threading import Lock
+from threading import Event, Lock, Thread
 from typing import Any, Generator
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import numpy as np
 
@@ -858,7 +858,59 @@ def process_user_message(
             enabled=speak,
         )
 
+CONFIRM_HOTKEY = "ctrl+alt+y"
 
+
+def is_uuid(value: str | None) -> bool:
+    try:
+        UUID(str(value))
+    except ValueError:
+        return False
+    return True
+
+
+def make_confirm_handler(get_session_id, speak: bool = False):
+    def on_press() -> None:
+        try:
+            reply = send_to_brain("haan", get_session_id(), channel="key")
+        except Exception as error:
+            print(f"[XERON] Key confirmation failed: {error}")
+            return
+        print(f"[XERON] {reply}")
+        speak_response(reply, enabled=speak)
+
+    return on_press
+
+
+def start_confirm_hotkey(get_session_id, speak: bool = False):
+    if sys.platform != "win32":
+        raise RuntimeError("The confirmation hotkey is implemented for Windows only.")
+    if VOICE_ENGINE_DIR not in sys.path:
+        sys.path.insert(0, VOICE_ENGINE_DIR)
+    from hotkeys import HotkeyListener, parse_hotkey
+
+    handler = make_confirm_handler(get_session_id, speak)
+    ready = Event()
+    state: dict[str, Any] = {"error": None, "listener": None}
+
+    def worker() -> None:
+        try:
+            listener = HotkeyListener()
+            listener.register(parse_hotkey(CONFIRM_HOTKEY), handler)
+        except Exception as error:
+            state["error"] = error
+            ready.set()
+            return
+        state["listener"] = listener
+        ready.set()
+        listener.run()
+
+    Thread(target=worker, name="xeron-confirm-hotkey", daemon=True).start()
+    if not ready.wait(timeout=5):
+        raise RuntimeError("Confirmation hotkey did not start.")
+    if state["error"] is not None:
+        raise RuntimeError(f"Confirmation hotkey failed: {state['error']}")
+    return state["listener"].stop
 
 def run_voice_only_loop(
     model: Any,
@@ -869,22 +921,17 @@ def run_voice_only_loop(
     speak: bool = False,
     input_device: int = DEFAULT_INPUT_DEVICE,
 ) -> None:
+    active_session: str | None = session_id if is_uuid(session_id) else None
     try:
         check_api()
         created_session = create_chat_session()
         if created_session:
-            session_id = created_session
+            active_session = created_session
     except Exception as error:
         print(f"[XERON] API unavailable. Local mode active: {error}")
 
-    print("[XERON] Main API brain connected.")
-    print("[XERON] Voice-only mode active.")
-    print(f"Say '{wake_phrase}' to start.")
-    print("Press Ctrl+C to stop.")
-    speak_response(
-        "Sir, XERON online hai. Main sun raha hoon.",
-        enabled=speak,
-    )
+    stop_hotkey = start_confirm_hotkey(lambda: active_session, speak)
+    print(f"[XERON] Press {CONFIRM_HOTKEY} to confirm an action.")
 
     try:
         while True:
@@ -950,11 +997,12 @@ def run_voice_only_loop(
                 )
                 continue
 
-            reply = send_to_brain(message, session_id, channel="voice")
+            reply = send_to_brain(message, active_session, channel="voice")
             print(f"[XERON] {reply}")
             speak_response(reply, enabled=speak)
 
     finally:
+        stop_hotkey()
         print("\n[XERON] Voice loop stopped.")
 
 
