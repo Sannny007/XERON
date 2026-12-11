@@ -84,6 +84,7 @@ def send_chat_message(
     payload = {
         "message": message,
         "sessionId": session_id,
+        "channel": "voice",
     }
 
     data = json.dumps(payload).encode("utf-8")
@@ -217,8 +218,12 @@ def create_chat_session() -> str | None:
 def send_to_brain(
     message: str,
     session_id: str | None = None,
+    channel: str = "voice",
 ) -> str:
-    request_body: dict[str, str] = {"message": message}
+    request_body: dict[str, str] = {
+        "message": message,
+        "channel": channel,
+    }
     if session_id is not None:
         request_body["sessionId"] = session_id
     payload = json.dumps(request_body, ensure_ascii=False).encode("utf-8")
@@ -907,7 +912,7 @@ def run_voice_only_loop(
             speak_response("Ji Sir, boliye.", enabled=speak)
             print("[XERON] Listening to your message...")
 
-            message_audio, message_rate = capture_audio(seconds=seconds)
+            message_audio, message_rate = capture_audio(seconds, input_device)
             message = transcribe_audio(
                 message_audio,
                 message_rate,
@@ -931,7 +936,7 @@ def run_voice_only_loop(
                 enabled=speak,
             )
 
-            confirmation_audio, confirmation_rate = capture_audio(seconds=2.5)
+            confirmation_audio, confirmation_rate = capture_audio(2.5, input_device)
             confirmation = transcribe_audio(
                 confirmation_audio,
                 confirmation_rate,
@@ -945,7 +950,7 @@ def run_voice_only_loop(
                 )
                 continue
 
-            reply = send_to_brain(message, session_id)
+            reply = send_to_brain(message, session_id, channel="voice")
             print(f"[XERON] {reply}")
             speak_response(reply, enabled=speak)
 
@@ -1020,11 +1025,12 @@ def run_voice_loop(
                 print("Turn discarded.")
                 continue
 
+            message_channel = "text" if choice == "e" else "voice"
             try:
-                reply = (
-                    send_to_brain(message, active_session_id)
-                    if active_session_id
-                    else send_to_brain(message)
+                reply = send_to_brain(
+                    message,
+                    active_session_id,
+                    channel=message_channel,
                 )
             except Exception as error:
                 reply = f"Sir, API se baat nahi ho pa rahi: {error}"

@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { ChatResponse } from "@xeron/contracts";
+import type { ChatResponse, ChatChannel } from "@xeron/contracts";
 import type { AuditLog } from "../audit/audit.js";
 import { interpret, type Intent } from "../brain/interpret.js";
 import type { TaskRepository } from "../tasks/task.repository.js";
@@ -80,6 +80,7 @@ export class ChatService {
     message: string,
     sessionId = "default",
     history: readonly ConversationTurn[] = [],
+    channel: ChatChannel = "text",
   ): Promise<Omit<ChatResponse, "sessionId">> {
     const intent = interpret(message);
 
@@ -97,6 +98,21 @@ export class ChatService {
 
     if (cancelled) {
       this.pendingBySession.delete(sessionId);
+    }
+
+    if (
+      channel === "voice" &&
+      intent.type === "confirm_yes" &&
+      currentPending !== undefined
+    ) {
+      this.deps.audit.record("confirm_by_voice", "blocked");
+
+      return {
+        reply:
+          "Sir, ye kaam awaaz se confirm nahi hoga. Keyboard par Ctrl+Alt+Y dabaiye. Cancel karna ho to 'nahi' boliye.",
+        intent: "confirm_requires_key",
+        refresh: false,
+      };
     }
 
     const result = await this.run(intent, sessionId, message, history);
