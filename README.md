@@ -1,6 +1,6 @@
 # XERON
 
-XERON is a secure, offline-first, dual-device personal AI companion for **Windows** and **Android**.
+XERON is a secure, dual-device personal AI companion for **Windows** and **Android**.
 It is inspired by the idea of JARVIS, but it is a real engineering project with real limits.
 
 > **Current status:** local API/SQLite, task and user-controlled memory features, limited confirmation-gated Windows actions, a Tailwind dashboard, and experimental local voice code exist. Core chat commands now accept English, Hinglish, and common Devanagari phrases. The custom model is not a general answer generator; speech recognition and wake-word behavior are not yet reliable, and Android is still a placeholder.
