@@ -56,7 +56,7 @@ export function createChatRouter(
         parsed.data.message,
         sessionId,
         session.messages,
-        parsed.data.channel,
+        parsed.data.channel ?? "text",
       )
       .then((response) => {
         sessions.appendTurn(sessionId, parsed.data.message, response.reply);

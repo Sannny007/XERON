@@ -109,7 +109,7 @@ export class ChatService {
 
       return {
         reply:
-          "Sir, ye kaam awaaz se confirm nahi hoga. Keyboard par Ctrl+Alt+Y dabaiye. Cancel karna ho to 'nahi' boliye.",
+          "Sir, ye kaam awaaz se confirm nahi hoga. Keyboard ki confirm key dabaiye. Cancel karna ho to 'nahi' boliye.",
         intent: "confirm_requires_key",
         refresh: false,
       };

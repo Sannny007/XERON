@@ -4,6 +4,8 @@ from unittest import mock
 
 from xeron_ai import voice_loop
 
+SESSION = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
 
 class FakeResponse:
     def __init__(self, body: bytes) -> None:
@@ -42,33 +44,14 @@ class VoiceChannelTests(unittest.TestCase):
         self.assertEqual(sent_body(urlopen)["channel"], "text")
 
     def test_session_id_is_still_sent(self):
-        session = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
         with mock.patch(
             "urllib.request.urlopen",
             return_value=FakeResponse(b'{"reply": "ok"}'),
         ) as urlopen:
-            voice_loop.send_to_brain("hello", session)
+            voice_loop.send_to_brain("hello", SESSION)
         body = sent_body(urlopen)
-        self.assertEqual(body["sessionId"], session)
+        self.assertEqual(body["sessionId"], SESSION)
         self.assertEqual(body["channel"], "voice")
-
-SESSION = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-
-
-class ConfirmHandlerTests(unittest.TestCase):
-    def test_key_press_sends_haan_on_key_channel(self):
-        with mock.patch.object(
-            voice_loop, "send_to_brain", return_value="done"
-        ) as send, mock.patch.object(voice_loop, "speak_response") as speak:
-            voice_loop.make_confirm_handler(lambda: SESSION, speak=True)()
-        send.assert_called_once_with("haan", SESSION, channel="key")
-        speak.assert_called_once_with("done", enabled=True)
-
-    def test_api_failure_does_not_raise(self):
-        with mock.patch.object(
-            voice_loop, "send_to_brain", side_effect=RuntimeError("down")
-        ):
-            voice_loop.make_confirm_handler(lambda: None)()
 
     def test_is_uuid(self):
         self.assertTrue(voice_loop.is_uuid(SESSION))

@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from collections import deque
-from threading import Event, Lock, Thread
+from threading import Lock, Timer
 from typing import Any, Generator
 from uuid import UUID, uuid4
 
@@ -49,6 +49,9 @@ SPEAK_SCRIPT = os.path.join(
 )
 
 MAX_SPEECH_TEXT = 500
+DEFAULT_CONFIRM_KEY = "ctrl+alt+shift+y"
+DEFAULT_CANCEL_KEY = "ctrl+alt+shift+n"
+KEY_CONFIRM_TIMEOUT = 30.0
 
 
 
@@ -79,12 +82,13 @@ def check_api_connection() -> bool:
 def send_chat_message(
     message: str,
     session_id: str,
+    channel: str = "voice",
 ) -> dict[str, Any]:
 
     payload = {
         "message": message,
         "sessionId": session_id,
-        "channel": "voice",
+        "channel": channel,
     }
 
     data = json.dumps(payload).encode("utf-8")
@@ -215,15 +219,14 @@ def create_chat_session() -> str | None:
     return result["id"]
 
 
-def send_to_brain(
+def send_to_brain_result(
     message: str,
     session_id: str | None = None,
     channel: str = "voice",
-) -> str:
-    request_body: dict[str, str] = {
-        "message": message,
-        "channel": channel,
-    }
+) -> dict[str, Any]:
+    # Fail closed: everything this module sends is treated as recognized speech unless the
+    # caller says it was typed ("text") or came from a physical key press ("key").
+    request_body: dict[str, str] = {"message": message, "channel": channel}
     if session_id is not None:
         request_body["sessionId"] = session_id
     payload = json.dumps(request_body, ensure_ascii=False).encode("utf-8")
@@ -237,7 +240,90 @@ def send_to_brain(
         result = json.loads(response.read().decode("utf-8"))
     if not isinstance(result, dict):
         raise RuntimeError("Invalid chat API response.")
-    return extract_reply(result)
+    return result
+
+
+def send_to_brain(
+    message: str,
+    session_id: str | None = None,
+    channel: str = "voice",
+) -> str:
+    return extract_reply(send_to_brain_result(message, session_id, channel))
+
+
+def wait_for_key_confirmation(
+    confirm_key: str = DEFAULT_CONFIRM_KEY,
+    cancel_key: str = DEFAULT_CANCEL_KEY,
+    timeout_seconds: float = KEY_CONFIRM_TIMEOUT,
+) -> str | None:
+    """Wait for a physical hotkey. Returns "yes", "no", or None on timeout or error.
+
+    Fails closed: if the hotkeys cannot be registered, nothing is confirmed.
+    """
+    if VOICE_ENGINE_DIR not in sys.path:
+        sys.path.insert(0, VOICE_ENGINE_DIR)
+    try:
+        from hotkeys import HotkeyError, HotkeyListener, parse_hotkey
+    except ImportError as error:
+        print(f"[XERON] Hotkeys unavailable: {error}")
+        return None
+
+    decision: list[str] = []
+    try:
+        listener = HotkeyListener()
+
+        def choose(answer: str):
+            def handler() -> None:
+                decision.append(answer)
+                listener.stop()
+
+            return handler
+
+        listener.register(parse_hotkey(confirm_key), choose("yes"))
+        listener.register(parse_hotkey(cancel_key), choose("no"))
+    except (HotkeyError, ValueError) as error:
+        print(f"[XERON] Could not register the confirmation keys: {error}")
+        return None
+
+    timer = Timer(timeout_seconds, listener.stop)
+    timer.daemon = True
+    timer.start()
+    try:
+        listener.run()
+    finally:
+        timer.cancel()
+        listener.close()
+    return decision[0] if decision else None
+
+
+def handle_brain_result(
+    result: dict[str, Any],
+    session_id: str | None,
+    speak: bool,
+    confirm_key: str,
+    cancel_key: str,
+) -> str:
+    """Return the final reply. If the API wants a physical key, wait for it (fail closed)."""
+    reply = extract_reply(result)
+    if result.get("intent") != "confirm_requires_key":
+        return reply
+
+    print(f"[XERON] {reply}")
+    speak_response(reply, enabled=speak)
+    print(
+        f"[XERON] Press {confirm_key} to confirm or {cancel_key} to cancel "
+        f"({int(KEY_CONFIRM_TIMEOUT)} seconds)."
+    )
+
+    decision = wait_for_key_confirmation(confirm_key, cancel_key)
+    if decision == "yes":
+        answer = "haan"
+    elif decision == "no":
+        answer = "nahi"
+    else:
+        return "Sir, koi key nahi dabi, isliye kaam confirm nahi hua."
+
+    return extract_reply(send_to_brain_result(answer, session_id, channel="key"))
 
 
 def save_approved_example(
@@ -858,59 +944,12 @@ def process_user_message(
             enabled=speak,
         )
 
-CONFIRM_HOTKEY = "ctrl+alt+y"
-
-
 def is_uuid(value: str | None) -> bool:
     try:
         UUID(str(value))
     except ValueError:
         return False
     return True
-
-
-def make_confirm_handler(get_session_id, speak: bool = False):
-    def on_press() -> None:
-        try:
-            reply = send_to_brain("haan", get_session_id(), channel="key")
-        except Exception as error:
-            print(f"[XERON] Key confirmation failed: {error}")
-            return
-        print(f"[XERON] {reply}")
-        speak_response(reply, enabled=speak)
-
-    return on_press
-
-
-def start_confirm_hotkey(get_session_id, speak: bool = False):
-    if sys.platform != "win32":
-        raise RuntimeError("The confirmation hotkey is implemented for Windows only.")
-    if VOICE_ENGINE_DIR not in sys.path:
-        sys.path.insert(0, VOICE_ENGINE_DIR)
-    from hotkeys import HotkeyListener, parse_hotkey
-
-    handler = make_confirm_handler(get_session_id, speak)
-    ready = Event()
-    state: dict[str, Any] = {"error": None, "listener": None}
-
-    def worker() -> None:
-        try:
-            listener = HotkeyListener()
-            listener.register(parse_hotkey(CONFIRM_HOTKEY), handler)
-        except Exception as error:
-            state["error"] = error
-            ready.set()
-            return
-        state["listener"] = listener
-        ready.set()
-        listener.run()
-
-    Thread(target=worker, name="xeron-confirm-hotkey", daemon=True).start()
-    if not ready.wait(timeout=5):
-        raise RuntimeError("Confirmation hotkey did not start.")
-    if state["error"] is not None:
-        raise RuntimeError(f"Confirmation hotkey failed: {state['error']}")
-    return state["listener"].stop
 
 def run_voice_only_loop(
     model: Any,
@@ -920,6 +959,8 @@ def run_voice_only_loop(
     wake_phrase: str = WAKE_PHRASE,
     speak: bool = False,
     input_device: int = DEFAULT_INPUT_DEVICE,
+    confirm_key: str = DEFAULT_CONFIRM_KEY,
+    cancel_key: str = DEFAULT_CANCEL_KEY,
 ) -> None:
     active_session: str | None = session_id if is_uuid(session_id) else None
     try:
@@ -930,8 +971,7 @@ def run_voice_only_loop(
     except Exception as error:
         print(f"[XERON] API unavailable. Local mode active: {error}")
 
-    stop_hotkey = start_confirm_hotkey(lambda: active_session, speak)
-    print(f"[XERON] Press {CONFIRM_HOTKEY} to confirm an action.")
+        print(f"[XERON] Physical keys: {confirm_key} = confirm, {cancel_key} = cancel.")
 
     try:
         while True:
@@ -997,12 +1037,14 @@ def run_voice_only_loop(
                 )
                 continue
 
-            reply = send_to_brain(message, active_session, channel="voice")
+            result = send_to_brain_result(message, active_session, channel="voice")
+            reply = handle_brain_result(
+                result, active_session, speak, confirm_key, cancel_key
+            )
             print(f"[XERON] {reply}")
             speak_response(reply, enabled=speak)
 
     finally:
-        stop_hotkey()
         print("\n[XERON] Voice loop stopped.")
 
 
@@ -1013,6 +1055,8 @@ def run_voice_loop(
     seconds: float = 5.0,
     speak: bool = False,
     input_device: int = DEFAULT_INPUT_DEVICE,
+    confirm_key: str = DEFAULT_CONFIRM_KEY,
+    cancel_key: str = DEFAULT_CANCEL_KEY,
 ) -> None:
 
     print(
@@ -1060,6 +1104,7 @@ def run_voice_loop(
             choice = input(
                 "Send as shown? [y]es / [e]dit / [n]o: "
             ).strip().lower()
+            channel = "voice" if choice == "y" else "text"
 
             if choice == "e":
                 message = input("Correct transcript: ").strip()
@@ -1073,12 +1118,12 @@ def run_voice_loop(
                 print("Turn discarded.")
                 continue
 
-            message_channel = "text" if choice == "e" else "voice"
             try:
-                reply = send_to_brain(
-                    message,
-                    active_session_id,
-                    channel=message_channel,
+                result = send_to_brain_result(
+                    message, active_session_id, channel=channel
+                )
+                reply = handle_brain_result(
+                    result, active_session_id, speak, confirm_key, cancel_key
                 )
             except Exception as error:
                 reply = f"Sir, API se baat nahi ho pa rahi: {error}"
@@ -1170,6 +1215,18 @@ def main() -> None:
         help="API conversation session ID.",
     )
 
+    parser.add_argument(
+        "--confirm-key",
+        default=DEFAULT_CONFIRM_KEY,
+        help="Physical hotkey that confirms a pending action.",
+    )
+
+    parser.add_argument(
+        "--cancel-key",
+        default=DEFAULT_CANCEL_KEY,
+        help="Physical hotkey that cancels a pending action.",
+    )
+
     args = parser.parse_args()
 
     if args.seconds <= 0:
@@ -1213,6 +1270,8 @@ def main() -> None:
             wake_phrase=args.wake_phrase,
             speak=args.speak,
             input_device=args.input_device,
+            confirm_key=args.confirm_key,
+            cancel_key=args.cancel_key,
         )
 
     else:
@@ -1224,6 +1283,8 @@ def main() -> None:
             seconds=args.seconds,
             speak=args.speak,
             input_device=args.input_device,
+            confirm_key=args.confirm_key,
+            cancel_key=args.cancel_key,
         )
 
 

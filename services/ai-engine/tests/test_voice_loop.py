@@ -106,7 +106,7 @@ class TestVoiceLoop(unittest.TestCase):
             (silence, 16000),
         ])
 
-        def capture(seconds):
+        def capture(seconds, device_id):
             self.assertTrue(stream_closed)
             self.assertIn(seconds, {2.5, 6})
             return next(captures)
@@ -124,8 +124,8 @@ class TestVoiceLoop(unittest.TestCase):
                 side_effect=["hey xeron", "add task buy milk", "haan"],
             ),
             patch(
-                "xeron_ai.voice_loop.send_to_brain",
-                return_value="Task added.",
+                "xeron_ai.voice_loop.send_to_brain_result",
+                return_value={"reply": "Task added."},
             ) as send_to_brain,
             patch("xeron_ai.voice_loop.speak_response"),
             self.assertRaises(KeyboardInterrupt),
@@ -137,7 +137,9 @@ class TestVoiceLoop(unittest.TestCase):
                 wake_phrase="hey xeron",
             )
 
-        send_to_brain.assert_called_once_with("add task buy milk", "session-1")
+            send_to_brain.assert_called_once_with(
+            "add task buy milk", "session-1", channel="voice"
+        )
 
     def test_voice_only_mode_reports_when_the_running_api_lacks_sessions(self):
         connection = MagicMock()
@@ -185,8 +187,8 @@ class TestVoiceLoop(unittest.TestCase):
                 return_value="misheard words",
             ),
             patch(
-                "xeron_ai.voice_loop.send_to_brain",
-                return_value="XERON reply",
+                "xeron_ai.voice_loop.send_to_brain_result",
+                return_value={"reply": "XERON reply"},
             ) as send_to_brain,
             patch("xeron_ai.voice_loop.save_approved_example") as save_example,
             patch("xeron_ai.voice_loop.speak_response") as speak,
@@ -197,7 +199,9 @@ class TestVoiceLoop(unittest.TestCase):
         ):
             run_voice_loop(MagicMock(), MagicMock(), seconds=6, speak=False)
 
-        send_to_brain.assert_called_once_with("corrected words")
+        send_to_brain.assert_called_once_with(
+            "corrected words", None, channel="text"
+        )
         save_example.assert_called_once_with(audio, 16000, "corrected words")
         speak.assert_not_called()
 
