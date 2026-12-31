@@ -68,12 +68,6 @@ export function buildConversationReply(
   const previousUserNormalized = normalize(previousUser);
   const name = findUserName(history);
 
-  if (previousUserNormalized && previousAssistant) {
-    return "Main tumhari baat samajhne ki koshish kar raha hoon. Is sawal ka abhi mere paas verified jawab nahi hai. Thoda aur context doge?";
-  }
-
-  return "Is sawal ka abhi mere paas verified jawab nahi hai. Mera general knowledge engine abhi development mein hai.";
-
   if (
     isMatch(
       text,
@@ -128,6 +122,10 @@ export function buildConversationReply(
     )
   ) {
     return "Haan, main yahin hoon. Tumhari baat sun raha hoon.";
+  }
+
+  if (isMatch(text, /kya kar (?:rahe|rhe) ho/iu)) {
+    return "Bas aapke agle kaam ka wait kar raha hoon, Sir.";
   }
 
   if (
@@ -222,5 +220,7 @@ export function buildConversationReply(
     return "Achha, main tumhari baat samajhne ki koshish kar raha hoon. Thoda aur batao, tumhara matlab kya hai?";
   }
 
-  return "Main sun raha hoon. Apni baat thoda detail mein batao, taaki main tumhe sahi jawab de sakun.";
+  return "Is sawal ka abhi mere paas verified jawab nahi hai, Sir.";
 }
+
+
