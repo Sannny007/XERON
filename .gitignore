@@ -54,3 +54,9 @@ apps/android/local.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+.venv*/
+services/voice-engine/models/
+services/voice-engine/voice_cache/
+services/voice-engine/*.wav
+services/voice-engine/xeron_memory*.json
