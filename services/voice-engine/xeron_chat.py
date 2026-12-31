@@ -66,9 +66,13 @@ def clean_for_speech(text):
 
 
 SAY = {
-    "xeron": "Zeeron",
-    "abhi": "ubbhee",
-    "nahi": "nuhee",
+    "xeron": "[Xeron](/zˈiɹɑn/)",
+    "main": "[main](/mˈɛn/)",
+    "mai": "[mai](/mˈɛ/)",
+    "abhi": "[abhi](/əbhˈi/)",
+    "nahi": "[nahi](/nəhˈi/)",
+    "hai": "[hai](/hˈɛ/)",
+    "kya": "[kya](/kjˈɑ/)",
 }
 
 
