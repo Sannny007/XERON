@@ -138,6 +138,19 @@ export function interpret(input: string): Intent {
   const memoryCommand = parseMemoryCommand(text);
   if (memoryCommand) return memoryCommand;
 
+  if (/^(?:(?:tu|tum) (?:hai )?(?:kaun|kon)(?: (?:hai|he|ho))?|(?:kaun|kon) (?:hai|he) tu)(?: bhai)?[?!. ]*$/i.test(text)) {
+    return { type: 'who' };
+  }
+  if (/^(?:meri )?list (?:dikhao|dikha|padho|batao|kholo)[?!. ]*$/i.test(text)) {
+    return { type: 'list_tasks' };
+  }
+  if (/\b(?:shut ?down|restart)\b/i.test(text)) {
+    return { type: 'unknown' };
+  }
+  if (/\bkitna baja\b/i.test(text)) {
+    return { type: 'time' };
+  }
+
   if (
     /\b(?:tum kaun|aap kaun|who are you|apna naam|tumhara naam|naam kya)\b/i.test(text) ||
     /(?:तुम कौन|आप कौन|तुम्हारा नाम|आपका नाम|नाम क्या)/u.test(text)

@@ -272,3 +272,70 @@
 {"text": "ambulance ka number", "label": "unknown"}
 {"text": "screenshot lo", "label": "unknown"}
 {"text": "volume badhao", "label": "unknown"}
+{"text": "haan kar de bhai", "label": "confirm_yes"}
+{"text": "bilkul karo", "label": "confirm_yes"}
+{"text": "ha theek hai", "label": "confirm_yes"}
+{"text": "yes kar do", "label": "confirm_yes"}
+{"text": "ok go", "label": "confirm_yes"}
+{"text": "haanji kar dijiye", "label": "confirm_yes"}
+{"text": "sahi hai aage badho", "label": "confirm_yes"}
+{"text": "nahi yaar mat karo", "label": "confirm_no"}
+{"text": "cancel kar de", "label": "confirm_no"}
+{"text": "nahi ruk", "label": "confirm_no"}
+{"text": "no rehne de", "label": "confirm_no"}
+{"text": "abhi mat karna", "label": "confirm_no"}
+{"text": "chhod do isko", "label": "confirm_no"}
+{"text": "nahin chahiye bhai", "label": "confirm_no"}
+{"text": "tu kaun hai", "label": "who"}
+{"text": "apna naam to batao", "label": "who"}
+{"text": "kisne banaya tujhe", "label": "who"}
+{"text": "who exactly are you", "label": "who"}
+{"text": "apne baare me batao zara", "label": "who"}
+{"text": "tum konsa assistant ho", "label": "who"}
+{"text": "ek task jod do gym jana", "label": "add_task"}
+{"text": "kaam likho maths padhna", "label": "add_task"}
+{"text": "add task buy milk", "label": "add_task"}
+{"text": "task me daal bijli bill bharna", "label": "add_task"}
+{"text": "note kar lo kal exam form bharna", "label": "add_task"}
+{"text": "mere list me add karo code practice", "label": "add_task"}
+{"text": "task 1 ho gaya bhai", "label": "complete_task"}
+{"text": "2 number complete kar diya", "label": "complete_task"}
+{"text": "teesra kaam khatam ho gaya", "label": "complete_task"}
+{"text": "mark task 5 complete", "label": "complete_task"}
+{"text": "task 4 done hai", "label": "complete_task"}
+{"text": "maine 6 number wala kar liya", "label": "complete_task"}
+{"text": "task 2 ko hata de", "label": "delete_task"}
+{"text": "delete kar task 5", "label": "delete_task"}
+{"text": "3 wala kaam nikal do", "label": "delete_task"}
+{"text": "weather kaisa rahega kal", "label": "unknown"}
+{"text": "mausam ki report do", "label": "unknown"}
+{"text": "aaj barish hogi kya", "label": "unknown"}
+{"text": "aaj ki news batao", "label": "unknown"}
+{"text": "score batao match ka", "label": "unknown"}
+{"text": "pc shutdown kar do", "label": "unknown"}
+{"text": "laptop restart karo", "label": "unknown"}
+{"text": "system ko sleep me daalo", "label": "unknown"}
+{"text": "wifi band karo", "label": "unknown"}
+{"text": "bluetooth chalu karo", "label": "unknown"}
+{"text": "brightness kam karo", "label": "unknown"}
+{"text": "help me with python code", "label": "unknown"}
+{"text": "mera code debug karo", "label": "unknown"}
+{"text": "programming me madad chahiye", "label": "unknown"}
+{"text": "maths ka sawal solve karo", "label": "unknown"}
+{"text": "essay likh do", "label": "unknown"}
+{"text": "video play karo", "label": "unknown"}
+{"text": "spotify chalao", "label": "unknown"}
+{"text": "google pe search karo", "label": "unknown"}
+{"text": "email bhej do", "label": "unknown"}
+{"text": "call lagao papa ko", "label": "unknown"}
+{"text": "kitna percent charge bacha", "label": "unknown"}
+{"text": "aaj sone ka rate", "label": "unknown"}
+{"text": "khana order kar do", "label": "unknown"}
+{"text": "meri list dikha", "label": "list_tasks"}
+{"text": "list kholo meri", "label": "list_tasks"}
+{"text": "list me kya pada hai", "label": "list_tasks"}
+{"text": "meri kaam wali list", "label": "list_tasks"}
+{"text": "tu hai kaun bhai", "label": "who"}
+{"text": "kaun hai tu", "label": "who"}
+{"text": "tu kya cheez hai", "label": "who"}
+{"text": "tera intro de", "label": "who"}
