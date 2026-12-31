@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import urllib.error
 import urllib.request
@@ -51,8 +52,32 @@ def ask_api(message):
         return "API is not running."
 
 
+def clean_for_speech(text):
+    if text.count("\n") >= 3:
+        return "Sir, I have put the details on your screen."
+    text = re.sub(r"\b0?(\d{1,2}):00\b", r"\1", text)
+    text = re.sub(r"\b0?(\d{1,2}):0(\d)\b", r"\1 oh \2", text)
+    text = re.sub(r"\b0?(\d{1,2}):(\d\d)\b", r"\1 \2", text)
+    text = re.sub(r"\bam\b", "A M", text)
+    text = re.sub(r"\bpm\b", "P M", text, flags=re.IGNORECASE)
+    text = text.replace("/", " or ")
+    text = re.sub(r"[,;:<>()\[\]{}_*#|\"'`\\-]", " ", text)
+    return " ".join(text.split())
+
+
+SAY = {
+    "xeron": "Zeeron",
+    "abhi": "ubbhee",
+    "nahi": "nuhee",
+}
+
+
 def speak(worker, text):
-    worker.stdin.write(" ".join(text.split()) + "\n")
+    speech = clean_for_speech(text)
+    for word, sound in SAY.items():
+        speech = re.sub(rf"\b{word}\b", sound, speech, flags=re.IGNORECASE)
+    speech = re.sub(r"[.!?]+\s+", ", ", speech)
+    worker.stdin.write(speech + "\n")
     worker.stdin.flush()
     wait_for(worker, "VOICE_DONE")
 

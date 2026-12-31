@@ -1,4 +1,3 @@
-
 """Train the XERON intent model from random initialization.
 
 Run from services/ai-engine:
@@ -140,26 +139,20 @@ def report(
         if INTENTS[guess] == example.label:
             stats[0] += 1
         else:
-            mistakes.append(
-                (example.text, example.label, INTENTS[guess])
-            )
+            mistakes.append((example.text, example.label, INTENTS[guess]))
 
     for label, (correct, total) in per_class.items():
         if total:
             print(f"  {label:14s} {correct}/{total}")
 
     for text, expected, actual in mistakes[:10]:
-        print(
-            f"  wrong: {text!r} expected {expected}, got {actual}"
-        )
+        print(f"  wrong: {text!r} expected {expected}, got {actual}")
 
     return accuracy
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Train the XERON intent model"
-    )
+    parser = argparse.ArgumentParser(description="Train the XERON intent model")
 
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=3e-3)
@@ -194,16 +187,15 @@ def main() -> None:
     set_seed(args.seed)
     torch.set_num_threads(4)
 
-    user_all = (
-        load_jsonl(USER_PHRASES)
-        if USER_PHRASES.exists()
-        else []
-    )
+    user_all = load_jsonl(USER_PHRASES) if USER_PHRASES.exists() else []
 
     user_train, user_test = split_user_phrases(user_all)
 
     train = generate("train", args.train_size, args.seed)
     train += user_train * args.user_weight
+    extra = load_jsonl(USER_PHRASES.with_name("extra_phrases.jsonl"))
+    held_out = {item.text.strip().lower() for item in user_test}
+    train += [item for item in extra if item.text.strip().lower() not in held_out] * 5
 
     random.Random(args.seed).shuffle(train)
 
@@ -217,9 +209,7 @@ def main() -> None:
     print(f"Real phrases held out: {len(user_test)}")
     print(f"Total training examples: {len(train)}")
 
-    tokenizer = CharTokenizer.train(
-        [example.text for example in train]
-    )
+    tokenizer = CharTokenizer.train([example.text for example in train])
 
     train_ids, train_labels = to_tensors(train, tokenizer)
     val_ids, val_labels = to_tensors(val, tokenizer)
@@ -313,12 +303,16 @@ def main() -> None:
         tokenizer,
     )
 
-    user_acc = report(
-        "YOUR REAL PHRASES TEST",
-        user_test,
-        model,
-        tokenizer,
-    ) if user_test else None
+    user_acc = (
+        report(
+            "YOUR REAL PHRASES TEST",
+            user_test,
+            model,
+            tokenizer,
+        )
+        if user_test
+        else None
+    )
 
     metrics = {
         "val_acc": best_val,

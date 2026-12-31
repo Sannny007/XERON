@@ -1,0 +1,274 @@
+{"text": "hi bhai", "label": "greet"}
+{"text": "kya haal hai", "label": "greet"}
+{"text": "oye xeron", "label": "greet"}
+{"text": "sun rahe ho", "label": "greet"}
+{"text": "good night xeron", "label": "greet"}
+{"text": "good afternoon", "label": "greet"}
+{"text": "hey buddy", "label": "greet"}
+{"text": "kya chal raha hai", "label": "greet"}
+{"text": "xeron uth jao", "label": "greet"}
+{"text": "aur batao kaise ho", "label": "greet"}
+{"text": "hello ji", "label": "greet"}
+{"text": "yo xeron", "label": "greet"}
+{"text": "morning xeron", "label": "greet"}
+{"text": "shubh sandhya", "label": "greet"}
+{"text": "xeron online ho", "label": "greet"}
+{"text": "hii bhai kaise ho", "label": "greet"}
+{"text": "thanks bhai", "label": "thanks"}
+{"text": "shukriya xeron", "label": "thanks"}
+{"text": "bahut bahut dhanyavad", "label": "thanks"}
+{"text": "thank you yaar", "label": "thanks"}
+{"text": "thanks a lot", "label": "thanks"}
+{"text": "badhiya kaam kiya thanks", "label": "thanks"}
+{"text": "mast, shukriya", "label": "thanks"}
+{"text": "dhanyavad bhai", "label": "thanks"}
+{"text": "thank you xeron", "label": "thanks"}
+{"text": "thanks for the help", "label": "thanks"}
+{"text": "maza aa gaya shukriya", "label": "thanks"}
+{"text": "great thanks", "label": "thanks"}
+{"text": "accha kaam kiya", "label": "thanks"}
+{"text": "bahut badhiya xeron", "label": "thanks"}
+{"text": "thanku", "label": "thanks"}
+{"text": "thanks ji", "label": "thanks"}
+{"text": "shukriya dost", "label": "thanks"}
+{"text": "nice work thank you", "label": "thanks"}
+{"text": "thik hai thanks", "label": "thanks"}
+{"text": "thanks yaar tum best ho", "label": "thanks"}
+{"text": "tum ho kaun", "label": "who"}
+{"text": "tumhe kisne banaya", "label": "who"}
+{"text": "apna intro do", "label": "who"}
+{"text": "who made you", "label": "who"}
+{"text": "tell me about yourself", "label": "who"}
+{"text": "tera naam kya hai", "label": "who"}
+{"text": "aap ka parichay dijiye", "label": "who"}
+{"text": "kya tum robot ho", "label": "who"}
+{"text": "kya tum insaan ho", "label": "who"}
+{"text": "xeron kya hai", "label": "who"}
+{"text": "introduce yourself", "label": "who"}
+{"text": "tum kaun si ai ho", "label": "who"}
+{"text": "apne bare me kuch bolo", "label": "who"}
+{"text": "what are you", "label": "who"}
+{"text": "naam bata apna", "label": "who"}
+{"text": "kaun bol raha hai", "label": "who"}
+{"text": "tumhara kaam kya hai", "label": "who"}
+{"text": "are you human", "label": "who"}
+{"text": "tumko kisne develop kiya", "label": "who"}
+{"text": "xeron ka matlab kya hai", "label": "who"}
+{"text": "kya kya kar lete ho", "label": "help"}
+{"text": "help kar do", "label": "help"}
+{"text": "mujhe commands dikhao", "label": "help"}
+{"text": "tumse kya pooch sakta hu", "label": "help"}
+{"text": "features batao", "label": "help"}
+{"text": "how do you work", "label": "help"}
+{"text": "show me commands", "label": "help"}
+{"text": "meri madad karo", "label": "help"}
+{"text": "tum kis kaam aate ho", "label": "help"}
+{"text": "options dikhao", "label": "help"}
+{"text": "list of commands", "label": "help"}
+{"text": "tumhe use kaise karu", "label": "help"}
+{"text": "kuch samajh nahi aa raha madad karo", "label": "help"}
+{"text": "what all can you do", "label": "help"}
+{"text": "apni capabilities batao", "label": "help"}
+{"text": "help menu kholo", "label": "help"}
+{"text": "guide karo mujhe", "label": "help"}
+{"text": "kaise istemal karu", "label": "help"}
+{"text": "need some help", "label": "help"}
+{"text": "kya kaam kar sakte ho mere liye", "label": "help"}
+{"text": "kitna baja bhai", "label": "time"}
+{"text": "ghadi dekh ke batao", "label": "time"}
+{"text": "time bata na", "label": "time"}
+{"text": "abhi time kya ho gaya", "label": "time"}
+{"text": "current time", "label": "time"}
+{"text": "samay kya hai", "label": "time"}
+{"text": "kitna time hua abhi", "label": "time"}
+{"text": "what's the time", "label": "time"}
+{"text": "zara time dekhna", "label": "time"}
+{"text": "baj kitne gaye", "label": "time"}
+{"text": "time please", "label": "time"}
+{"text": "abhi ka time bolo", "label": "time"}
+{"text": "ghadi me kya baja hai", "label": "time"}
+{"text": "tell me current time", "label": "time"}
+{"text": "waqt batao", "label": "time"}
+{"text": "kitne baje hai abhi", "label": "time"}
+{"text": "time dikhao", "label": "time"}
+{"text": "der to nahi ho gayi time batao", "label": "time"}
+{"text": "show time", "label": "time"}
+{"text": "abhi ka samay", "label": "time"}
+{"text": "aaj kitni tarikh hai", "label": "date"}
+{"text": "date kya hui aaj", "label": "date"}
+{"text": "today date", "label": "date"}
+{"text": "what day is it", "label": "date"}
+{"text": "aaj konsa day hai", "label": "date"}
+{"text": "tarikh bata", "label": "date"}
+{"text": "calendar dekh ke date batao", "label": "date"}
+{"text": "aaj somwar hai kya", "label": "date"}
+{"text": "current date", "label": "date"}
+{"text": "aaj ki dinank", "label": "date"}
+{"text": "which date is today", "label": "date"}
+{"text": "date bata bhai", "label": "date"}
+{"text": "aaj mahine ki kaun si tarikh hai", "label": "date"}
+{"text": "tell me today's date", "label": "date"}
+{"text": "aaj kya din hai", "label": "date"}
+{"text": "din aur date batao", "label": "date"}
+{"text": "show date", "label": "date"}
+{"text": "konsa mahina chal raha hai", "label": "date"}
+{"text": "aaj ka calendar", "label": "date"}
+{"text": "ram check karo", "label": "system_status"}
+{"text": "laptop slow hai ram dekho", "label": "system_status"}
+{"text": "system kaisa chal raha hai", "label": "system_status"}
+{"text": "pc ka status", "label": "system_status"}
+{"text": "ram kitni bachi hai", "label": "system_status"}
+{"text": "memory kitni free hai", "label": "system_status"}
+{"text": "check system health", "label": "system_status"}
+{"text": "computer ka haal batao", "label": "system_status"}
+{"text": "how is my laptop", "label": "system_status"}
+{"text": "ram usage", "label": "system_status"}
+{"text": "kitni ram bhar gayi", "label": "system_status"}
+{"text": "system report do", "label": "system_status"}
+{"text": "laptop ki health check karo", "label": "system_status"}
+{"text": "free ram batao", "label": "system_status"}
+{"text": "pc hang ho raha status dekho", "label": "system_status"}
+{"text": "show system status", "label": "system_status"}
+{"text": "system info batao", "label": "system_status"}
+{"text": "memory check", "label": "system_status"}
+{"text": "laptop theek chal raha hai kya", "label": "system_status"}
+{"text": "ram ka scene kya hai", "label": "system_status"}
+{"text": "kya kya karna hai aaj", "label": "list_tasks"}
+{"text": "task dikhao bhai", "label": "list_tasks"}
+{"text": "meri to do list", "label": "list_tasks"}
+{"text": "what are my tasks", "label": "list_tasks"}
+{"text": "pending tasks batao", "label": "list_tasks"}
+{"text": "list dikhao kaam ki", "label": "list_tasks"}
+{"text": "aaj ka plan batao", "label": "list_tasks"}
+{"text": "kitne kaam bache hain", "label": "list_tasks"}
+{"text": "show todo list", "label": "list_tasks"}
+{"text": "mera kaam kya hai", "label": "list_tasks"}
+{"text": "saare task padho", "label": "list_tasks"}
+{"text": "any pending work", "label": "list_tasks"}
+{"text": "to do list kholo", "label": "list_tasks"}
+{"text": "kaunse task baaki hain", "label": "list_tasks"}
+{"text": "mujhe mere task sunao", "label": "list_tasks"}
+{"text": "check my tasks", "label": "list_tasks"}
+{"text": "kaam ki list", "label": "list_tasks"}
+{"text": "aaj kya kya baaki hai", "label": "list_tasks"}
+{"text": "show pending tasks", "label": "list_tasks"}
+{"text": "tasks batao xeron", "label": "list_tasks"}
+{"text": "ek task likh lo sabzi lana", "label": "add_task"}
+{"text": "task banao assignment likhna", "label": "add_task"}
+{"text": "yaad se list me daal do fees bharna", "label": "add_task"}
+{"text": "add karo kal subah running", "label": "add_task"}
+{"text": "new task mobile recharge", "label": "add_task"}
+{"text": "mera kaam note karo project submit karna", "label": "add_task"}
+{"text": "todo me daalo kamra saaf karna", "label": "add_task"}
+{"text": "add to my list buy notebook", "label": "add_task"}
+{"text": "task me jodo papa ko phone karna", "label": "add_task"}
+{"text": "ek kaam add karo resume banana", "label": "add_task"}
+{"text": "list me likho bike servicing", "label": "add_task"}
+{"text": "add a task study python", "label": "add_task"}
+{"text": "naya task banao gym fees dena", "label": "add_task"}
+{"text": "kaam add karna hai library jana", "label": "add_task"}
+{"text": "task add kar do kapde press karna", "label": "add_task"}
+{"text": "put call bank in my tasks", "label": "add_task"}
+{"text": "ye task save karo lab file complete karna", "label": "add_task"}
+{"text": "todo add water the plants", "label": "add_task"}
+{"text": "list me daalo dawai lana", "label": "add_task"}
+{"text": "create task revise dbms", "label": "add_task"}
+{"text": "task 1 complete", "label": "complete_task"}
+{"text": "pehla kaam ho gaya task 1 done", "label": "complete_task"}
+{"text": "task 3 khatam kar diya", "label": "complete_task"}
+{"text": "2 wala task ho gaya", "label": "complete_task"}
+{"text": "mark 4 as complete", "label": "complete_task"}
+{"text": "task number 5 finished", "label": "complete_task"}
+{"text": "maine task 2 kar liya", "label": "complete_task"}
+{"text": "task 6 pura ho gaya", "label": "complete_task"}
+{"text": "3 number done", "label": "complete_task"}
+{"text": "complete kar do task 7", "label": "complete_task"}
+{"text": "i finished task 1", "label": "complete_task"}
+{"text": "task 4 ko done mark karo", "label": "complete_task"}
+{"text": "kaam 2 nipta diya", "label": "complete_task"}
+{"text": "task 8 ho chuka", "label": "complete_task"}
+{"text": "tick off task 3", "label": "complete_task"}
+{"text": "5 wala kaam khatam", "label": "complete_task"}
+{"text": "done with task 2", "label": "complete_task"}
+{"text": "task 9 complete karo", "label": "complete_task"}
+{"text": "task 1 ko finish mark kar do", "label": "complete_task"}
+{"text": "number 6 task ho gaya", "label": "complete_task"}
+{"text": "task 1 delete kar do", "label": "delete_task"}
+{"text": "2 wala task hata do", "label": "delete_task"}
+{"text": "remove the task 3", "label": "delete_task"}
+{"text": "task 4 ko mitao", "label": "delete_task"}
+{"text": "list se task 5 nikalo", "label": "delete_task"}
+{"text": "delete number 2 task", "label": "delete_task"}
+{"text": "task 6 nahi chahiye hata do", "label": "delete_task"}
+{"text": "erase task 1", "label": "delete_task"}
+{"text": "kaam 3 cancel karke delete karo", "label": "delete_task"}
+{"text": "3 number wala remove karo", "label": "delete_task"}
+{"text": "task 7 uda do", "label": "delete_task"}
+{"text": "drop task 2", "label": "delete_task"}
+{"text": "task 8 ko list se hatao", "label": "delete_task"}
+{"text": "delete the task number 4", "label": "delete_task"}
+{"text": "5 wala task mita do", "label": "delete_task"}
+{"text": "task 2 delete karna hai", "label": "delete_task"}
+{"text": "get rid of task 6", "label": "delete_task"}
+{"text": "task 9 remove kar do", "label": "delete_task"}
+{"text": "number 1 wala kaam hatao", "label": "delete_task"}
+{"text": "task 3 ko delete maro", "label": "delete_task"}
+{"text": "ha", "label": "confirm_yes"}
+{"text": "haan bilkul", "label": "confirm_yes"}
+{"text": "yes do it", "label": "confirm_yes"}
+{"text": "kar do bhai", "label": "confirm_yes"}
+{"text": "go ahead", "label": "confirm_yes"}
+{"text": "sure", "label": "confirm_yes"}
+{"text": "ji haan", "label": "confirm_yes"}
+{"text": "confirm kar do", "label": "confirm_yes"}
+{"text": "haan theek hai", "label": "confirm_yes"}
+{"text": "yes confirm", "label": "confirm_yes"}
+{"text": "ho jaye", "label": "confirm_yes"}
+{"text": "chalo karo", "label": "confirm_yes"}
+{"text": "yup", "label": "confirm_yes"}
+{"text": "yeah", "label": "confirm_yes"}
+{"text": "proceed", "label": "confirm_yes"}
+{"text": "sahi hai kar do", "label": "confirm_yes"}
+{"text": "done karo", "label": "confirm_yes"}
+{"text": "ha ji", "label": "confirm_yes"}
+{"text": "ok kar do", "label": "confirm_yes"}
+{"text": "yes go on", "label": "confirm_yes"}
+{"text": "mat karna", "label": "confirm_no"}
+{"text": "no cancel", "label": "confirm_no"}
+{"text": "abhi nahi", "label": "confirm_no"}
+{"text": "chhodo", "label": "confirm_no"}
+{"text": "nahi chahiye", "label": "confirm_no"}
+{"text": "stop", "label": "confirm_no"}
+{"text": "don't do it", "label": "confirm_no"}
+{"text": "nope", "label": "confirm_no"}
+{"text": "cancel karo", "label": "confirm_no"}
+{"text": "ruk jao", "label": "confirm_no"}
+{"text": "galti se bola mat karo", "label": "confirm_no"}
+{"text": "nahi bhai", "label": "confirm_no"}
+{"text": "leave it", "label": "confirm_no"}
+{"text": "abort", "label": "confirm_no"}
+{"text": "nahi ji", "label": "confirm_no"}
+{"text": "mana hai", "label": "confirm_no"}
+{"text": "wapas lo", "label": "confirm_no"}
+{"text": "no don't", "label": "confirm_no"}
+{"text": "baad me abhi mat karo", "label": "confirm_no"}
+{"text": "mausam batao", "label": "unknown"}
+{"text": "koi gaana sunao", "label": "unknown"}
+{"text": "youtube kholo", "label": "unknown"}
+{"text": "news kya hai", "label": "unknown"}
+{"text": "mujhe neend aa rahi hai", "label": "unknown"}
+{"text": "2 plus 2 kitna hota hai", "label": "unknown"}
+{"text": "whatsapp pe message bhejo", "label": "unknown"}
+{"text": "delhi ka temperature", "label": "unknown"}
+{"text": "ek kahani sunao", "label": "unknown"}
+{"text": "who won the match", "label": "unknown"}
+{"text": "mera assignment bana do", "label": "unknown"}
+{"text": "petrol ka rate kya hai", "label": "unknown"}
+{"text": "light band karo", "label": "unknown"}
+{"text": "alarm laga do", "label": "unknown"}
+{"text": "translate this to english", "label": "unknown"}
+{"text": "react kya hota hai", "label": "unknown"}
+{"text": "movie recommend karo", "label": "unknown"}
+{"text": "ambulance ka number", "label": "unknown"}
+{"text": "screenshot lo", "label": "unknown"}
+{"text": "volume badhao", "label": "unknown"}

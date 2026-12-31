@@ -71,3 +71,32 @@
 {"text": "ye task complete ho gya hai", "label": "complete_task"}
 {"text": "ye kya hai", "label": "unknown"}
 {"text": "iske baare me batao", "label": "unknown"}
+{"text": "Hello", "label": "greet"}
+{"text": "kaise ho ZEERON", "label": "greet"}
+{"text": "aur batao zeeron", "label": "greet"}
+{"text": "ZEERON kya chal rha hai", "label": "greet"}
+{"text": "ZEERON vs code open karo", "label": "greet"}
+{"text": "zeeron kaam shuru karte hai", "label": "greet"}
+{"text": "zeeron folder open karo", "label": "greet"}
+{"text": "zeeron code check karo", "label": "greet"}
+{"text": "zeeron time kya hua hui", "label": "greet"}
+{"text": "kitna baj rha hai", "label": "greet"}
+{"text": "thanks zeeron", "label": "thanks"}
+{"text": "shukriya zeeron", "label": "thanks"}
+{"text": "dhanyabad", "label": "thanks"}
+{"text": "thanks", "label": "thanks"}
+{"text": "shukriya", "label": "thanks"}
+{"text": "thank you", "label": "thanks"}
+{"text": "thankyou", "label": "thanks"}
+{"text": "tnk u", "label": "thanks"}
+{"text": "thnx", "label": "thanks"}
+{"text": "thanx", "label": "thanks"}
+{"text": "tnk you", "label": "thanks"}
+{"text": "thank you bhai", "label": "thanks"}
+{"text": "help", "label": "help"}
+{"text": "meri madad karo", "label": "help"}
+{"text": "batao", "label": "help"}
+{"text": "ye kaise hoga", "label": "help"}
+{"text": "isme kya karna hai", "label": "help"}
+{"text": "isse kya hoga", "label": "help"}
+{"text": "kya error hai", "label": "help"}
