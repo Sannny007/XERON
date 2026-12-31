@@ -12,7 +12,7 @@ import type { WindowsFileActions } from './modules/windows/windows.files.js';
 import { createMemoryRouter } from './modules/memory/memory.routes.js';
 import type { MemoryRepository } from './modules/memory/memory.repository.js';
 import type { ChatSessionRepository } from './modules/chat/session.repository.js';
-import { GeminiService } from './modules/chat/gemini.service.js';
+
 
 export interface AppDependencies {
   tasks: TaskRepository;
@@ -95,7 +95,6 @@ export function createApp(config: AppConfig, deps: AppDependencies): express.Exp
   });
 
   const chat = new ChatService({
-    ...(config.geminiApiKey ? { gemini: new GeminiService(config.geminiApiKey) } : {}),
     tasks: deps.tasks,
     audit: deps.audit,
     windows: deps.windows,

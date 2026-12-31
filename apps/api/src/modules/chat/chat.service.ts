@@ -13,7 +13,6 @@ import {
   buildConversationReply,
   type ConversationTurn,
 } from "./conversation.js";
-import type { GeminiService } from "./gemini.service.js";
 
 const PENDING_TTL_MS = 30_000;
 const TITLE_MAX = 120;
@@ -63,7 +62,6 @@ export interface ChatServiceDeps {
   windowsFiles: WindowsFileActions;
   memories: MemoryRepository;
   now?: () => Date;
-  gemini?: GeminiService;
 }
 
 function assertNever(value: never): never {
@@ -479,19 +477,6 @@ export class ChatService {
         };
 
       case "unknown":
-        if (this.deps.gemini) {
-          try {
-            return {
-              reply: await this.deps.gemini.reply(message, history),
-            };
-          } catch {
-            return {
-              reply:
-                "Sir, AI service abhi available nahi hai. Please try again.",
-            };
-          }
-        }
-
         return {
           reply: buildConversationReply(message, history),
         };
